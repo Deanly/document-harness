@@ -34,7 +34,7 @@ tags:
 
 ## Purpose
 
-Superpowers is a required execution-method dependency. Follow `docs/guide/superpowers-integration.md`: read `superpowers:using-superpowers` and applicable installed skills before work; preserve document-harness goals, authority, approvals, checkpoints, and evidence as the continuity contract. Resume existing approved work instead of restarting it. Record missing skills as `SUPERPOWERS_UNAVAILABLE` and do not claim dependent execution is verified. The integration guide defines routing, recovery, adoption, and evidence requirements for both Codex and Claude.
+Execution method: follow `docs/guide/superpowers-integration.md` (configurable method provider, default Superpowers; a missing provider is recorded as a lower verification grade and does not block harness work).
 
 이 문서는 이 하네스를 Codex가 바로 읽고, 계획하고, 수정하고, 검증할 수 있게 만드는 agent-facing 운영 규칙을 고정합니다.
 

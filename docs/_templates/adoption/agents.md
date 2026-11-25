@@ -1,6 +1,6 @@
 # Repository Agent Contract
 
-Superpowers is a required execution-method dependency. Follow `docs/guide/superpowers-integration.md`: read `superpowers:using-superpowers` and applicable installed skills before work; preserve document-harness goals, authority, approvals, checkpoints, and evidence as the continuity contract. Resume existing approved work instead of restarting it. Record missing skills as `SUPERPOWERS_UNAVAILABLE` and do not claim dependent execution is verified. The integration guide defines routing, recovery, adoption, and evidence requirements for both Codex and Claude.
+Execution method: follow `docs/guide/superpowers-integration.md` (configurable method provider, default Superpowers; a missing provider is recorded as a lower verification grade and does not block harness work).
 
 ### Board HTML delivery — current contract
 

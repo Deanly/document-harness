@@ -58,6 +58,12 @@ adoption:
   default_mode: plan
   preserve_dirty_worktree: true
   overwrite_project_owned: false
+method:
+  # Execution method provider (docs/guide/superpowers-integration.md).
+  # record-lower-grade keeps working when the provider is missing and records
+  # method_grade: unavailable; block refuses running/succeeded checkpoints.
+  provider: superpowers
+  on_unavailable: record-lower-grade
 execution_loop:
   # enforced (default) stops work at checkpoint budget limits; advisory records
   # and reports limits; none leaves budget and stop to the orchestrator.

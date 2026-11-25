@@ -134,6 +134,21 @@ for marker in 'superpowers:using-superpowers' 'SUPERPOWERS_UNAVAILABLE' '## Resp
 done
 for surface in "$EXECUTION_ENTRY" "$DOCS_DIR/_templates/adoption/execute.md"; do
   require_contains "$surface" '## Superpowers Method Gate'
+  require_contains "$surface" 'method_grade'
+done
+# The method provider contract lives in one guide; entry surfaces carry only a
+# short reference instead of the duplicated dependency paragraph.
+for marker in '## Method Provider' 'on_unavailable' 'method_grade: unavailable' 'METHOD_PROVIDER_UNAVAILABLE'; do
+  require_contains "$SUPERPOWERS_GUIDE" "$marker"
+done
+for surface in "$REPO_ROOT/README.md" "$AGENTS_FILE" "$AGENTS_TEMPLATE" "$DOCS_DIR/_templates/adoption/agents.md" "$CLAUDE_FILE" "$CLAUDE_TEMPLATE" "$ADOPTION_ENTRY" "$EXECUTION_ENTRY" "$DOCS_DIR/_templates/adoption/adopt.md" "$DOCS_DIR/_templates/adoption/execute.md" "$CODEX_GUIDE"; do
+  if grep -Fq 'Superpowers is a required execution-method dependency' "$surface"; then
+    echo "error: ${surface#$REPO_ROOT/} duplicates the method provider contract; reference docs/guide/superpowers-integration.md instead" >&2
+    exit 1
+  fi
+done
+for template in "$DOCS_DIR/_templates/execution-checkpoint.md" "$DOCS_DIR/_templates/execution-assignment-checkpoint.md"; do
+  require_contains "$template" 'method_grade:'
 done
 require_contains "$CODEX_HARNESS_SKILL" '## Superpowers Method'
 require_contains "$DOCS_DIR/_templates/execution-checkpoint.md" '## Superpowers Method Evidence'

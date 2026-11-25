@@ -194,6 +194,19 @@ risk:
     - high_or_critical_risk
     - policy_exception
 
+method_provider:
+  source: document-harness.yaml#method
+  default_provider: superpowers
+  checkpoint_key: method_grade
+  grades:
+    - verified
+    - partial
+    - unavailable
+    - not-applicable
+  missing_provider_default: record-lower-grade
+  missing_provider_block_option: block
+  grade_is_not_authority: true
+
 checkpoint_layouts:
   default: single
   task_key: checkpoint_layout

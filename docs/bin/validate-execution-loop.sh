@@ -44,6 +44,8 @@ HP_OWNER_BUDGET="harness"
 HP_BUDGET_MODE="enforced"
 HP_CHECKPOINT_LAYOUT="single"
 HP_NUMBERING_MODE="serial-main"
+HP_METHOD_PROVIDER="superpowers"
+HP_METHOD_ON_UNAVAILABLE="record-lower-grade"
 
 # Task IDs are T#### or, with provisional numbering, TMP-T-<8 hex> until finalized.
 is_task_id() {
@@ -98,6 +100,8 @@ load_harness_profile() {
       HP_BUDGET_MODE=*) HP_BUDGET_MODE="${line#*=}" ;;
       HP_CHECKPOINT_LAYOUT=*) HP_CHECKPOINT_LAYOUT="${line#*=}" ;;
       HP_NUMBERING_MODE=*) HP_NUMBERING_MODE="${line#*=}" ;;
+      HP_METHOD_PROVIDER=*) HP_METHOD_PROVIDER="${line#*=}" ;;
+      HP_METHOD_ON_UNAVAILABLE=*) HP_METHOD_ON_UNAVAILABLE="${line#*=}" ;;
     esac
   done <<< "$profile_env"
 }
@@ -937,6 +941,25 @@ validate_checkpoint() {
     value="$(frontmatter_scalar "$file" "$key")"
     [[ -n "$value" ]] || error "$key must be non-empty: ${file#$REPO_ROOT/}"
   done
+  # Method provider grade (optional; blank means not yet recorded).
+  value="$(frontmatter_scalar "$file" method_grade)"
+  case "$value" in
+    ""|verified|partial|unavailable|not-applicable) ;;
+    *) error "checkpoint method_grade must be verified|partial|unavailable|not-applicable in ${file#$REPO_ROOT/}" ;;
+  esac
+  if [[ "$HP_METHOD_PROVIDER" == "none" && -n "$value" && "$value" != "not-applicable" ]]; then
+    error "method.provider is none, so checkpoint method_grade must be not-applicable in ${file#$REPO_ROOT/}"
+  fi
+  if [[ "$HP_METHOD_PROVIDER" != "none" && "$value" == "not-applicable" ]]; then
+    error "checkpoint method_grade not-applicable requires method.provider: none in ${file#$REPO_ROOT/}"
+  fi
+  if [[ "$HP_METHOD_ON_UNAVAILABLE" == "block" && "$value" == "unavailable" ]]; then
+    case "$(frontmatter_scalar "$file" loop_state)" in
+      running|succeeded)
+        error "method.on_unavailable is block: a checkpoint without the method provider cannot be running or succeeded in ${file#$REPO_ROOT/}" ;;
+    esac
+  fi
+
   for key in current_hypothesis last_action next_action; do
     validate_orchestrator_ref_value "$(frontmatter_scalar "$file" "$key")" progress_state "$HP_OWNER_PROGRESS_STATE" \
       "checkpoint $key in ${file#$REPO_ROOT/}"
