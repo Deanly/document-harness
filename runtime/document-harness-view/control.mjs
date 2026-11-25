@@ -27,13 +27,15 @@ function parseArgs(argv) {
   const options = {
     root: process.cwd(),
     config: process.env.DOCUMENT_HARNESS_VIEW_CONFIG ?? "runtime/document-harness-view/config.json",
-    port: "auto"
+    port: "auto",
+    json: false
   };
   for (let index = 1; index < argv.length; index += 1) {
     const value = argv[index];
     if (value === "--root") options.root = argv[++index];
     else if (value === "--config") options.config = argv[++index];
     else if (value === "--port") options.port = argv[++index];
+    else if (value === "--json") options.json = true;
     else throw new Error(`알 수 없는 인자입니다: ${value}`);
   }
   if (options.port !== "auto") throw new Error("Reference View는 OS-assigned port만 지원합니다. --port auto를 사용하세요.");
@@ -474,7 +476,23 @@ async function main() {
     await ensureStateDir(ctx);
     const output = path.join(ctx.stateDir, 'board.html');
     await atomicWrite(output, await buildStaticBoard(projection.snapshot));
-    process.stdout.write(`${output}\n`);
+    if (options.json) {
+      // Machine-readable export for orchestrators: the same verified snapshot
+      // that is embedded in board.html, written next to it.
+      const snapshotOutput = path.join(ctx.stateDir, 'snapshot.json');
+      await atomicWrite(snapshotOutput, `${JSON.stringify(projection.snapshot, null, 2)}\n`);
+      process.stdout.write(`${JSON.stringify({
+        schemaVersion: 1,
+        kind: "document-harness.board-export",
+        board: output,
+        snapshot: snapshotOutput,
+        snapshotSha256: sha256(`${JSON.stringify(projection.snapshot, null, 2)}\n`),
+        generatedAt: projection.snapshot.generatedAt ?? null,
+        runtimeVersion: projection.snapshot.runtimeVersion ?? null
+      }, null, 2)}\n`);
+    } else {
+      process.stdout.write(`${output}\n`);
+    }
   }
   else if (command === "doctor") await doctor(ctx, options);
   else if (command === "refresh") process.stdout.write(`${JSON.stringify(await refreshProbes(ctx), null, 2)}\n`);

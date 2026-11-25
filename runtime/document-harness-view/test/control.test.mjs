@@ -277,3 +277,23 @@ test("start exports a standalone HTML without a server lease", async (t) => {
   const stopped = JSON.parse((await runControl(["status", "--root", fixture.root, "--config", fixture.configPath])).stdout);
   assert.equal(stopped.status, "stopped");
 });
+
+test("export --json writes the embedded snapshot as machine-readable JSON", async (t) => {
+  const fixture = await createFixture({ projectId: "snapshot-export-fixture" });
+  t.after(() => rm(fixture.root, { recursive: true, force: true }));
+
+  const plain = await runControl(["export", "--root", fixture.root, "--config", fixture.configPath]);
+  assert.equal(plain.code, 0, plain.stderr);
+  assert.match(plain.stdout.trim(), /board\.html$/, "human output stays one board.html path");
+
+  const result = await runControl(["export", "--json", "--root", fixture.root, "--config", fixture.configPath]);
+  assert.equal(result.code, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.kind, "document-harness.board-export");
+  assert.equal(report.board, path.join(await realpath(fixture.root), ".document-harness/runtime/view/board.html"));
+  const snapshotText = await readFile(report.snapshot, "utf8");
+  assert.equal(sha256(snapshotText), report.snapshotSha256);
+  const snapshot = JSON.parse(snapshotText);
+  assert.equal(snapshot.runtimeVersion, report.runtimeVersion);
+  assert.match(await readFile(report.board, "utf8"), /snapshot-export-fixture/);
+});

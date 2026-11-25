@@ -278,6 +278,7 @@
 - `initiative`, `task`, `project`, `qa` 번호와 문서 권위는 최신 `origin/main` 문서 집합을 기준으로 직렬 발급합니다.
 - 코드 작업 기준은 문서 발급 기준과 분리합니다. feature는 그 작업의 immutable baseline SHA를, hotfix는 실제 배포 tag가 가리키는 immutable SHA를 `code_baseline_ref`로 사용합니다.
 - numbered document는 clean issuer worktree의 `main == origin/main` 상태에서 `./docs/bin/issue-doc-bridge.sh --baseline-ref <ref> --delivery-branch <branch> --workstream-kind <feature|hotfix> -- ...`로 발급합니다.
+- 모든 `docs/bin/validate-*.sh`는 `--json`으로 기계 판독 결과(상태, 실패 항목, 대상 경로)를 출력하며 종료 코드는 그대로입니다.
 - `document-harness.yaml`이 `orchestrator.numbering.mode: provisional`을 선언하면 project/task/qa는 `./docs/bin/issue-doc-bridge.sh provisional -- <kind> ...`로 작업 브랜치에서 임시 ID(`TMP-<P|T|QA>-<8 hex>`)로 발급하고, 통합 브랜치에서 `finalize-provisional`로 정식 번호를 확정합니다. 절차는 `docs/guide/external-orchestrator-integration.md`를 따릅니다.
 - 발급기는 코드 baseline을 부모로 하고 제품 코드는 baseline과 byte-identical한 docs-only bridge commit `D`를 만든 뒤, `D`의 SHA를 문서와 receipt에 확정하는 docs-only finalization commit `R`을 만듭니다.
 - initiative는 `./docs/bin/new-doc.sh initiative <slug> <issuance-approval-ref>` 형식으로만 발급하며 exact human approval ref가 없으면 생성하지 않습니다.

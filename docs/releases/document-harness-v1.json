@@ -760,6 +760,11 @@
       "sourcePath": "docs/schemas/role-contract.schema.json",
       "targetPath": "docs/schemas/role-contract.schema.json",
       "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/lib/validator-json.mjs",
+      "targetPath": "docs/lib/validator-json.mjs",
+      "profiles": ["core"]
     }
   ],
   "verification": {
@@ -846,7 +851,8 @@
       "docs/_templates/roles/document-issuer.json",
       "docs/_templates/roles/closeout-owner.json",
       "docs/lib/role-contracts.mjs",
-      "docs/schemas/role-contract.schema.json"
+      "docs/schemas/role-contract.schema.json",
+      "docs/lib/validator-json.mjs"
     ],
     "requiredGateIds": [
       "view-doctor",

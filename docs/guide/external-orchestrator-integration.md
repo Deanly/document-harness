@@ -100,6 +100,11 @@ orchestrator가 시간·호출 횟수 강제 종료를 두지 않고 스스로 �
 
 `docs/_templates/roles/`에 하네스 역할 계약(`ai-domain-expert`, `document-issuer`, `closeout-owner`)을 기계 판독 JSON으로 둡니다. 형식은 `docs/schemas/role-contract.schema.json`이고 `validate-harness-foundation.sh`가 `docs/lib/role-contracts.mjs`로 검사합니다. 각 계약은 `authorityRank`, `authorityLane`, `may`/`mayNot`, `requiredReads`, `contextPacket`, `outputs`와 orchestrator 작업자 지침에 바로 붙일 수 있는 `blocks`(title/text)를 가집니다. 권위 순서는 `docs/guide/ddd-domain-design.md`의 Authority Order With An External Orchestrator가 기준입니다. orchestrator별 binding 예시는 `docs/examples/orchestrator-roles/<system>/`에 두며 첫 예시는 `silverstone-agent-lab`입니다.
 
+## Machine-Readable Output
+
+- 모든 `docs/bin/validate-*.sh`는 `--json`을 받으면 사람용 출력 대신 `{"schemaVersion":1,"kind":"document-harness.validator-result","validator","status","exitCode","targets","failures":[{"message","paths"}],"warnings","summary"}` 한 개를 출력합니다. 종료 코드는 `--json` 없이 실행할 때와 같고 `--json` 없는 출력은 바뀌지 않습니다. 구현은 `docs/lib/validator-json.mjs`입니다.
+- `./runtime/document-harness-view/bin/human-view export --json`은 `board.html`과 같은 검증된 스냅샷을 `snapshot.json`으로 함께 쓰고 경로·SHA-256·생성 시각을 JSON으로 출력합니다. orchestrator 화면은 이 스냅샷을 읽어 Board와 같은 사실을 보여줄 수 있으며, 스냅샷은 권위가 아니라 원본 문서·영수증의 투영입니다.
+
 ## Authority Boundary
 
 - 이 guide는 `docs/governance/policy-to-evidence.md`의 External Orchestrator Approval Ledger 계약을 운영 절차로 풀어 씁니다.
