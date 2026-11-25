@@ -1646,3 +1646,49 @@ test("active initiatives fail closed on an unapproved required guideline", async
     /required guideline은 current effective\/approved 상태여야 합니다: GUIDE-1/
   );
 });
+
+test("per-assignment execution derives the task state from parallel assignment checkpoints", async (t) => {
+  const fixture = await createFixture();
+  t.after(() => rm(fixture.root, { recursive: true, force: true }));
+  const assignmentRoot = path.join(fixture.root, "docs", "checkpoints", "T0005");
+  const taskRoot = path.join(fixture.root, "docs", "tasks");
+  await mkdir(assignmentRoot, { recursive: true });
+  await mkdir(taskRoot, { recursive: true });
+  const task = (loopState) => taskMarkdown({ taskId: "T0005", loopState, checkpointRef: "docs/checkpoints/T0005/" })
+    .replace("execution_contract: v1\n", "execution_contract: v1\ncheckpoint_layout: per-assignment\n");
+  const fenceHash = sha256(task("running").split("\n").filter((line) => !/^(loop_state:|- Loop State:)/.test(line)).join("\n"));
+  const assignment = ({ assignmentId, role, loopState, nextActor, recordedAt, attention = [] }) => checkpointMarkdown({
+    id: `T0005:${assignmentId}:A1:C1`,
+    taskId: "T0005",
+    recordedAt,
+    attemptSeq: 1,
+    checkpointSeq: 1,
+    nextAction: `${assignmentId} next step`,
+    loopState,
+    nextActor,
+    attention,
+    sourceHash: fenceHash
+  }).replace("execution_contract: v1\n", `execution_contract: v1\ncheckpoint_layout: per-assignment\nassignment_id: ${assignmentId}\nactor_role: ${role}\n`);
+  await writeFile(path.join(assignmentRoot, "api.md"), assignment({
+    assignmentId: "api", role: "integration", loopState: "running", nextActor: "role:integration", recordedAt: "2026-11-26T00:00:00.000Z"
+  }), "utf8");
+  await writeFile(path.join(assignmentRoot, "schema.md"), assignment({
+    assignmentId: "schema", role: "db-engineer", loopState: "awaiting_user", nextActor: "user", recordedAt: "2026-11-26T01:00:00.000Z",
+    attention: ["docs/checkpoints/T0005/schema.md"]
+  }), "utf8");
+
+  await writeFile(path.join(taskRoot, "T0005-parallel.md"), task("awaiting_user"), "utf8");
+  const observed = await buildProjection({ repoRoot: fixture.root, configPath: fixture.configPath });
+  assert.equal(observed.snapshot.execution.status, "observed", observed.snapshot.execution.error);
+  assert.equal(observed.snapshot.execution.loopState, "awaiting_user");
+  assert.equal(observed.snapshot.execution.checkpointLayout, "per-assignment");
+  assert.deepEqual(observed.snapshot.execution.assignments.map(({ assignmentId, actorRole, loopState, nextActor }) => [assignmentId, actorRole, loopState, nextActor]), [
+    ["api", "integration", "running", "role:integration"],
+    ["schema", "db-engineer", "awaiting_user", "user"]
+  ]);
+
+  await writeFile(path.join(taskRoot, "T0005-parallel.md"), task("running"), "utf8");
+  const mismatch = await buildProjection({ repoRoot: fixture.root, configPath: fixture.configPath });
+  assert.equal(mismatch.snapshot.execution.status, "degraded");
+  assert.match(mismatch.snapshot.execution.error, /배정 checkpoint 집계\(awaiting_user\)/);
+});

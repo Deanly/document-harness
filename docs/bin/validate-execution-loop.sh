@@ -12,6 +12,7 @@ EXECUTION_GUIDE="$DOCS_DIR/guide/execution-loop-operations.md"
 HUMAN_VIEW_GUIDE="$DOCS_DIR/guide/human-control-view.md"
 EXECUTION_ENTRY="$DOCS_DIR/EXECUTE.md"
 CHECKPOINT_TEMPLATE="$DOCS_DIR/_templates/execution-checkpoint.md"
+ASSIGNMENT_CHECKPOINT_TEMPLATE="$DOCS_DIR/_templates/execution-assignment-checkpoint.md"
 EXECUTION_POLICY="$DOCS_DIR/_indexes/execution-loop-policy.yaml"
 INSTALLATION_LOCK="$DOCS_DIR/_indexes/harness-installation.yaml"
 INITIATIVE_AUTHORITY_VALIDATOR="$DOCS_DIR/lib/initiative-authority.mjs"
@@ -53,6 +54,11 @@ Behavior:
     complete explicit legacy project lineage remains accepted during migration.
   - A draft task in `ready` may have a blank checkpoint_ref. Active tasks, and
     any task whose loop_state is not ready, require a checkpoint.
+  - Opt-in `checkpoint_layout: per-assignment` tasks use one checkpoint per
+    assignment in docs/checkpoints/<TASK>/<assignment>.md; the task loop_state is
+    the derived aggregate and each assignment fences the task bytes without the
+    loop_state mirror, so parallel actors do not invalidate each other.
+  - next_actor accepts role:<id> wherever an agent or reviewer may act.
 EOF
 }
 
@@ -449,6 +455,18 @@ sha256_file() {
   fi
 }
 
+# Per-assignment checkpoints fence the task bytes without its loop_state mirror,
+# which is the derived aggregate that changes whenever any assignment moves.
+task_fence_hash() {
+  perl -ne 'print unless /^(loop_state:|- Loop State:)/' "$1" | sha256_stdin
+}
+
+task_fence_hash_at() {
+  local revision="$1"
+  local relative="$2"
+  git -C "$REPO_ROOT" show "${revision}:${relative}" | perl -ne 'print unless /^(loop_state:|- Loop State:)/' | sha256_stdin
+}
+
 sha256_stdin() {
   if command -v shasum >/dev/null 2>&1; then
     shasum -a 256 | awk '{ print $1 }'
@@ -474,11 +492,55 @@ is_stop_reason() {
   esac
 }
 
+is_role_actor() {
+  [[ "$1" =~ ^role:[a-z0-9][a-z0-9._-]{0,63}$ ]]
+}
+
 is_next_actor() {
   case "$1" in
     agent|user|reviewer|external|none) return 0 ;;
+    *) is_role_actor "$1" ;;
+  esac
+}
+
+is_checkpoint_layout() {
+  case "$1" in
+    single|per-assignment) return 0 ;;
     *) return 1 ;;
   esac
+}
+
+# Derived task loop_state for per-assignment checkpoints. Inputs are
+# "<loop_state>:<stop_reason>" tokens. Blocking human/safety signals win, then
+# active work, then non-blocking stops; succeeded only when every assignment is.
+aggregate_loop_state() {
+  local token state reason
+  local any_conflict=0 any_user=0 any_review=0 any_external=0 any_running=0 any_ready=0 any_stopped=0 any_succeeded=0 total=0
+  for token in "$@"; do
+    total=$((total + 1))
+    state="${token%%:*}"
+    reason="${token#*:}"
+    case "$state" in
+      stopped)
+        if [[ "$reason" == "CONFLICT" || "$reason" == "SAFETY" ]]; then any_conflict=1; else any_stopped=1; fi ;;
+      awaiting_user) any_user=1 ;;
+      needs_review) any_review=1 ;;
+      awaiting_external) any_external=1 ;;
+      running) any_running=1 ;;
+      ready) any_ready=1 ;;
+      succeeded) any_succeeded=1 ;;
+    esac
+  done
+  if (( total == 0 )); then echo "ready"; return; fi
+  if (( any_conflict )); then echo "stopped"; return; fi
+  if (( any_user )); then echo "awaiting_user"; return; fi
+  if (( any_review )); then echo "needs_review"; return; fi
+  if (( any_external )); then echo "awaiting_external"; return; fi
+  if (( any_running )); then echo "running"; return; fi
+  if (( any_ready && ! any_succeeded && ! any_stopped )); then echo "ready"; return; fi
+  if (( any_ready )); then echo "running"; return; fi
+  if (( any_stopped )); then echo "stopped"; return; fi
+  echo "succeeded"
 }
 
 is_task_status() {
@@ -686,7 +748,17 @@ validate_public_surfaces() {
     require_contains "$CHECKPOINT_TEMPLATE" 'material delta가 없고 기존 authority가 fresh하면 반복 approval attention을 만들지 않습니다'
   fi
 
+  if [[ -f "$ASSIGNMENT_CHECKPOINT_TEMPLATE" ]]; then
+    for field in checkpoint_layout assignment_id actor_role checkpoint_id task_id loop_state next_actor source_hash budget; do
+      frontmatter_has_key "$ASSIGNMENT_CHECKPOINT_TEMPLATE" "$field" || \
+        error "assignment checkpoint template missing frontmatter field: $field"
+    done
+    require_contains "$ASSIGNMENT_CHECKPOINT_TEMPLATE" 'checkpoint_layout: per-assignment'
+  fi
+
   if [[ -f "$EXECUTION_POLICY" ]]; then
+    require_contains "$EXECUTION_POLICY" 'task_loop_state: derived_aggregate'
+    require_contains "$EXECUTION_POLICY" 'source_hash_target: linked_task_bytes_excluding_loop_state_mirror'
     for value in \
       'version: 1' 'contract: v1' 'grandfather_without_opt_in: true' \
       'task_status_separate: true' 'ai_self_approval: forbidden' \
@@ -782,6 +854,9 @@ validate_checkpoint() {
   local committed_task_hash
   local task_relative
   local budget_exhausted=0
+  local layout
+  local assignment_id
+  local actor_role
 
   if [[ ! -f "$file" ]]; then
     error "checkpoint not found: ${file#$REPO_ROOT/}"
@@ -808,6 +883,30 @@ validate_checkpoint() {
     error "checkpoint type must be execution-checkpoint: ${file#$REPO_ROOT/}"
   [[ "$(frontmatter_scalar "$file" execution_contract)" == "v1" ]] || \
     error "checkpoint execution_contract must be v1: ${file#$REPO_ROOT/}"
+
+  layout="$(frontmatter_scalar "$file" checkpoint_layout)"
+  layout="${layout:-single}"
+  if ! is_checkpoint_layout "$layout"; then
+    error "unsupported checkpoint_layout '$layout' in ${file#$REPO_ROOT/}"
+    layout="single"
+  fi
+  if [[ "$layout" == "per-assignment" ]]; then
+    assignment_id="$(frontmatter_scalar "$file" assignment_id)"
+    actor_role="$(frontmatter_scalar "$file" actor_role)"
+    if [[ ! "$assignment_id" =~ ^[a-z0-9][a-z0-9._-]{0,63}$ ]]; then
+      error "per-assignment checkpoint assignment_id must be a lowercase slug in ${file#$REPO_ROOT/}"
+    elif [[ "$(basename "$file" .md)" != "$assignment_id" ]]; then
+      error "per-assignment checkpoint file name must equal assignment_id in ${file#$REPO_ROOT/}"
+    fi
+    if [[ ! "$actor_role" =~ ^[a-z0-9][a-z0-9._-]{0,63}$ ]]; then
+      error "per-assignment checkpoint actor_role must be a role id in ${file#$REPO_ROOT/}"
+    fi
+    if [[ "$(basename "$(dirname "$file")")" != "$(frontmatter_scalar "$file" task_id)" ]]; then
+      error "per-assignment checkpoint must live in docs/checkpoints/<task_id>/: ${file#$REPO_ROOT/}"
+    fi
+  elif [[ "$(basename "$(dirname "$file")")" != "checkpoints" ]]; then
+    error "single-layout checkpoint must be a direct docs/checkpoints/*.md file: ${file#$REPO_ROOT/}"
+  fi
 
   value="$(frontmatter_scalar "$file" checkpoint_id)"
   [[ -n "$value" ]] || error "checkpoint_id must be non-empty: ${file#$REPO_ROOT/}"
@@ -842,11 +941,20 @@ validate_checkpoint() {
       if [[ "$task_revision" != "$(frontmatter_scalar "$file" task_contract_revision)" ]]; then
         error "checkpoint task_contract_revision does not match $task_id"
       fi
-      if [[ "$task_state" != "$(frontmatter_scalar "$file" loop_state)" ]]; then
+      if [[ "$(frontmatter_scalar "$task_file" checkpoint_layout)" == "per-assignment" ]]; then
+        [[ "$layout" == "per-assignment" ]] || error "task $task_id uses per-assignment checkpoints; ${file#$REPO_ROOT/} must declare checkpoint_layout: per-assignment"
+      elif [[ "$layout" == "per-assignment" ]]; then
+        error "checkpoint ${file#$REPO_ROOT/} is per-assignment but task $task_id does not declare checkpoint_layout: per-assignment"
+      fi
+      if [[ "$layout" == "single" && "$task_state" != "$(frontmatter_scalar "$file" loop_state)" ]]; then
         error "checkpoint loop_state does not match task mirror for $task_id"
       fi
       source_hash="$(frontmatter_scalar "$file" source_hash)"
-      task_source_hash="$(sha256_file "$task_file")"
+      if [[ "$layout" == "per-assignment" ]]; then
+        task_source_hash="$(task_fence_hash "$task_file")"
+      else
+        task_source_hash="$(sha256_file "$task_file")"
+      fi
       if [[ "$source_hash" != "$task_source_hash" ]]; then
         error "checkpoint source_hash does not match linked task bytes for $task_id"
       fi
@@ -857,7 +965,12 @@ validate_checkpoint() {
           error "checkpoint source_revision must be working-tree or a resolvable full Git commit for $task_id"
         else
           task_relative="${task_file#$REPO_ROOT/}"
-          if committed_task_hash="$(git -C "$REPO_ROOT" show "${source_revision}:${task_relative}" | sha256_stdin)"; then
+          if [[ "$layout" == "per-assignment" ]]; then
+            committed_task_hash="$(task_fence_hash_at "$source_revision" "$task_relative" || true)"
+          else
+            committed_task_hash="$(git -C "$REPO_ROOT" show "${source_revision}:${task_relative}" | sha256_stdin || true)"
+          fi
+          if [[ -n "$committed_task_hash" ]]; then
             [[ "$committed_task_hash" == "$source_hash" ]] || \
               error "checkpoint source_revision does not resolve the linked task bytes for $task_id"
           else
@@ -891,7 +1004,8 @@ validate_checkpoint() {
 
   case "$state" in
     ready|running)
-      [[ "$next_actor" == "agent" ]] || error "$state checkpoint must use next_actor: agent in ${file#$REPO_ROOT/}"
+      [[ "$next_actor" == "agent" ]] || is_role_actor "$next_actor" || \
+        error "$state checkpoint must use next_actor: agent or role:<id> in ${file#$REPO_ROOT/}"
       ;;
     awaiting_user)
       [[ "$next_actor" == "user" ]] || error "awaiting_user checkpoint must use next_actor: user in ${file#$REPO_ROOT/}"
@@ -900,8 +1014,8 @@ validate_checkpoint() {
       [[ "$next_actor" == "external" ]] || error "awaiting_external checkpoint must use next_actor: external in ${file#$REPO_ROOT/}"
       ;;
     needs_review)
-      [[ "$next_actor" == "reviewer" || "$next_actor" == "user" ]] || \
-        error "needs_review checkpoint must use next_actor reviewer|user in ${file#$REPO_ROOT/}"
+      [[ "$next_actor" == "reviewer" || "$next_actor" == "user" ]] || is_role_actor "$next_actor" || \
+        error "needs_review checkpoint must use next_actor reviewer|user|role:<id> in ${file#$REPO_ROOT/}"
       ;;
     stopped)
       [[ "$next_actor" != "none" ]] || error "stopped checkpoint must name a next actor in ${file#$REPO_ROOT/}"
@@ -1038,6 +1152,52 @@ validate_checkpoint() {
   done
 }
 
+validate_assignment_set() {
+  local file="$1"
+  local task_id="$2"
+  local task_revision="$3"
+  local task_state="$4"
+  local task_status="$5"
+  local checkpoint_ref="$6"
+  local directory="$REPO_ROOT/$checkpoint_ref"
+  local assignment
+  local tokens=()
+  local derived
+
+  if [[ "$checkpoint_ref" != "docs/checkpoints/${task_id}/" ]]; then
+    error "per-assignment checkpoint_ref must be docs/checkpoints/${task_id}/: ${file#$REPO_ROOT/}: $checkpoint_ref"
+    return
+  fi
+  if [[ -L "${directory%/}" ]]; then
+    error "per-assignment checkpoint directory must not be a symlink: $checkpoint_ref"
+    return
+  fi
+  local restore_nullglob
+  restore_nullglob="$(shopt -p nullglob)"
+  shopt -s nullglob
+  for assignment in "$directory"*.md; do
+    if [[ -L "$assignment" ]]; then
+      error "assignment checkpoint must not be a symlink: ${assignment#$REPO_ROOT/}"
+      continue
+    fi
+    [[ "$(frontmatter_scalar "$assignment" task_id)" == "$task_id" ]] || \
+      error "assignment checkpoint task_id mismatch for ${file#$REPO_ROOT/}: ${assignment#$REPO_ROOT/}"
+    [[ "$(frontmatter_scalar "$assignment" task_contract_revision)" == "$task_revision" ]] || \
+      error "assignment checkpoint task_contract_revision mismatch for ${file#$REPO_ROOT/}: ${assignment#$REPO_ROOT/}"
+    tokens+=("$(frontmatter_scalar "$assignment" loop_state):$(frontmatter_scalar "$assignment" stop_reason)")
+  done
+  eval "$restore_nullglob"
+  if (( ${#tokens[@]} == 0 )); then
+    if [[ "$task_status" != "draft" || "$task_state" != "ready" ]]; then
+      error "active or non-ready per-assignment task requires at least one assignment checkpoint in $checkpoint_ref"
+    fi
+    return
+  fi
+  derived="$(aggregate_loop_state "${tokens[@]}")"
+  [[ "$task_state" == "$derived" ]] || \
+    error "task loop_state '$task_state' must equal the derived per-assignment aggregate '$derived': ${file#$REPO_ROOT/}"
+}
+
 validate_opt_in_task() {
   local file="$1"
   local contract
@@ -1047,6 +1207,7 @@ validate_opt_in_task() {
   local task_state
   local checkpoint_ref
   local checkpoint_path
+  local task_layout
 
   if ! has_frontmatter "$file"; then
     return
@@ -1091,10 +1252,26 @@ validate_opt_in_task() {
     error "task status '$task_status' is incompatible with loop_state '$task_state': ${file#$REPO_ROOT/}"
   fi
 
+  task_layout="$(frontmatter_scalar "$file" checkpoint_layout)"
+  if grep -q '^- Checkpoint Layout:' "$file" && \
+     [[ "$(sed -n 's/^- Checkpoint Layout:[[:space:]]*//p' "$file" | head -n 1)" != "${task_layout}" ]]; then
+    error "frontmatter checkpoint_layout does not match visible metadata: ${file#$REPO_ROOT/}"
+  fi
+  task_layout="${task_layout:-single}"
+  if ! is_checkpoint_layout "$task_layout"; then
+    error "unsupported checkpoint_layout '$task_layout' in ${file#$REPO_ROOT/}"
+    return
+  fi
+
   if [[ -z "$checkpoint_ref" ]]; then
     if [[ "$task_status" != "draft" || "$task_state" != "ready" ]]; then
       error "active or non-ready opt-in task requires checkpoint_ref: ${file#$REPO_ROOT/}"
     fi
+    return
+  fi
+
+  if [[ "$task_layout" == "per-assignment" ]]; then
+    validate_assignment_set "$file" "$task_id" "$task_revision" "$task_state" "$task_status" "$checkpoint_ref"
     return
   fi
 
@@ -1125,7 +1302,7 @@ validate_all() {
   for file in "$DOCS_DIR"/tasks/T*.md "$DOCS_DIR"/provisional/tasks/TMP-T-*.md; do
     validate_opt_in_task "$file"
   done
-  for file in "$DOCS_DIR"/checkpoints/*.md; do
+  for file in "$DOCS_DIR"/checkpoints/*.md "$DOCS_DIR"/checkpoints/*/*.md; do
     validate_checkpoint "$file"
   done
   shopt -u nullglob

@@ -88,6 +88,10 @@ document-harness를 여러 AI 작업자를 조율하는 외부 orchestrator 아�
 
 발급을 한 역할(예: orchestrator의 문서 발급 담당)에 맡기면 사람은 "이 역할이 승인된 추진안·project 아래에서 task/qa 번호를 발급·확정해도 된다"는 상시 승인 하나를 내립니다. 이 상시 승인은 번호 할당과 finalize 실행만 허용하며 initiative 발급, project 신규 발급, 범위·목표 변경, 원격 push 결재를 대신하지 않습니다. 상시 승인은 외부 승인 원장의 결재 ID로 기록하고 문서 발급 담당 역할 계약에 그 범위를 적습니다. 발급 담당은 finalize 결과와 검증 출력을 근거로 남기고, 범위 밖 요청은 사람 결재로 올립니다.
 
+## Multi-Actor Checkpoints
+
+여러 작업자가 한 task를 병렬로 맡으면 task에 `checkpoint_layout: per-assignment`와 `checkpoint_ref: docs/checkpoints/<TASK-ID>/`를 두고 배정마다 `docs/_templates/execution-assignment-checkpoint.md`로 `<assignment-id>.md`를 만듭니다. `orchestrator.checkpoint_layout: per-assignment`이면 `new-doc.sh`가 새 task에 이 layout을 기본으로 씁니다. 배정 ID는 orchestrator의 작업자 배정 ID를 소문자 slug로 쓰고 `actor_role`은 역할 계약 ID와 맞춥니다. task `loop_state`는 집계 결과로 갱신하며 각 배정 checkpoint는 자기 파일만 고칩니다. `next_actor: role:<id>`로 다음 담당 역할을 지정할 수 있습니다.
+
 ## Authority Boundary
 
 - 이 guide는 `docs/governance/policy-to-evidence.md`의 External Orchestrator Approval Ledger 계약을 운영 절차로 풀어 씁니다.

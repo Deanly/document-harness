@@ -31,6 +31,36 @@ const ALLOWED_LOOP_STATES = new Set([
 ]);
 const ALLOWED_STOP_REASONS = new Set(["NO_PROGRESS", "BUDGET_EXCEEDED", "BLOCKED", "CONFLICT", "SAFETY"]);
 const ALLOWED_NEXT_ACTORS = new Set(["agent", "user", "reviewer", "external", "none"]);
+const ROLE_ACTOR_PATTERN = /^role:[a-z0-9][a-z0-9._-]{0,63}$/;
+const ASSIGNMENT_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+
+function isRoleActor(actor) {
+  return typeof actor === "string" && ROLE_ACTOR_PATTERN.test(actor);
+}
+
+// Per-assignment checkpoints fence the task bytes without the derived loop_state
+// mirror (see docs/_indexes/execution-loop-policy.yaml checkpoint_layouts).
+function taskFenceDigest(bytes) {
+  const filtered = bytes.toString("utf8").split("\n")
+    .filter((line) => !/^(loop_state:|- Loop State:)/.test(line))
+    .join("\n");
+  return sha256(Buffer.from(filtered, "utf8"));
+}
+
+function aggregateAssignmentLoopState(checkpoints) {
+  if (checkpoints.length === 0) return "ready";
+  const has = (predicate) => checkpoints.some(predicate);
+  if (has((c) => c.loop_state === "stopped" && ["CONFLICT", "SAFETY"].includes(c.stop_reason))) return "stopped";
+  if (has((c) => c.loop_state === "awaiting_user")) return "awaiting_user";
+  if (has((c) => c.loop_state === "needs_review")) return "needs_review";
+  if (has((c) => c.loop_state === "awaiting_external")) return "awaiting_external";
+  if (has((c) => c.loop_state === "running")) return "running";
+  const anyReady = has((c) => c.loop_state === "ready");
+  if (anyReady && checkpoints.every((c) => c.loop_state === "ready")) return "ready";
+  if (anyReady) return "running";
+  if (has((c) => c.loop_state === "stopped")) return "stopped";
+  return "succeeded";
+}
 const TASK_STATUS_LOOP_STATES = new Map([
   ["draft", new Set(["ready"])],
   ["active", new Set(["ready", "running", "awaiting_user", "awaiting_external", "needs_review", "stopped", "succeeded"])],
@@ -2162,10 +2192,24 @@ function parseExecutionCheckpoint(captured) {
   if (checkpoint.source_revision !== "working-tree" && !/^[a-f0-9]{40}$/.test(checkpoint.source_revision)) {
     throw new Error(`execution checkpoint source_revision이 working-tree 또는 full Git commit이 아닙니다: ${captured.relativePath}`);
   }
-  if (!ALLOWED_NEXT_ACTORS.has(checkpoint.next_actor)) {
+  if (!ALLOWED_NEXT_ACTORS.has(checkpoint.next_actor) && !isRoleActor(checkpoint.next_actor)) {
     throw new Error(`execution checkpoint next_actor가 지원되지 않습니다: ${captured.relativePath}`);
   }
-  const expectedCheckpointId = `${checkpoint.task_id}:A${checkpoint.attempt_seq}:C${checkpoint.checkpoint_seq}`;
+  const layout = checkpoint.checkpoint_layout ?? "single";
+  if (!["single", "per-assignment"].includes(layout)) {
+    throw new Error(`execution checkpoint checkpoint_layout이 지원되지 않습니다: ${captured.relativePath}`);
+  }
+  if (layout === "per-assignment") {
+    const stem = captured.relativePath.split("/").pop().replace(/\.md$/, "");
+    if (!ASSIGNMENT_ID_PATTERN.test(checkpoint.assignment_id ?? "") || checkpoint.assignment_id !== stem
+      || !ASSIGNMENT_ID_PATTERN.test(checkpoint.actor_role ?? "")
+      || captured.relativePath !== `docs/checkpoints/${checkpoint.task_id}/${stem}.md`) {
+      throw new Error(`per-assignment checkpoint assignment_id/actor_role/path가 올바르지 않습니다: ${captured.relativePath}`);
+    }
+  }
+  const expectedCheckpointId = layout === "per-assignment"
+    ? `${checkpoint.task_id}:${checkpoint.assignment_id}:A${checkpoint.attempt_seq}:C${checkpoint.checkpoint_seq}`
+    : `${checkpoint.task_id}:A${checkpoint.attempt_seq}:C${checkpoint.checkpoint_seq}`;
   if (checkpoint.checkpoint_id !== expectedCheckpointId) {
     throw new Error(`execution checkpoint_id가 task/attempt/sequence identity와 일치하지 않습니다: ${captured.relativePath}`);
   }
@@ -2177,10 +2221,10 @@ function parseExecutionCheckpoint(captured) {
     throw new Error(`stopped가 아닌 checkpoint는 stop_reason을 선언할 수 없습니다: ${captured.relativePath}`);
   }
   const actorMatchesState = (
-    (["ready", "running"].includes(checkpoint.loop_state) && checkpoint.next_actor === "agent")
+    (["ready", "running"].includes(checkpoint.loop_state) && (checkpoint.next_actor === "agent" || isRoleActor(checkpoint.next_actor)))
     || (checkpoint.loop_state === "awaiting_user" && checkpoint.next_actor === "user")
     || (checkpoint.loop_state === "awaiting_external" && checkpoint.next_actor === "external")
-    || (checkpoint.loop_state === "needs_review" && ["reviewer", "user"].includes(checkpoint.next_actor))
+    || (checkpoint.loop_state === "needs_review" && (["reviewer", "user"].includes(checkpoint.next_actor) || isRoleActor(checkpoint.next_actor)))
     || (checkpoint.loop_state === "stopped" && checkpoint.next_actor !== "none")
     || (checkpoint.loop_state === "succeeded" && checkpoint.next_actor === "none")
   );
@@ -2207,14 +2251,19 @@ function parseExecutionCheckpoint(captured) {
 }
 
 function verifyTaskSourceFence(repoRoot, taskInput, checkpoint) {
-  if (checkpoint.source_hash !== taskInput.digest) {
+  const perAssignment = checkpoint.checkpoint_layout === "per-assignment";
+  const expected = perAssignment ? taskFenceDigest(taskInput.bytes) : taskInput.digest;
+  if (checkpoint.source_hash !== expected) {
     throw new Error(`execution checkpoint source_hash가 linked task bytes와 일치하지 않습니다: ${taskInput.relativePath}`);
   }
   if (checkpoint.source_revision === "working-tree") return;
   const committedTask = spawnSync("git", ["-C", repoRoot, "show", `${checkpoint.source_revision}:${taskInput.relativePath}`], {
     stdio: ["ignore", "pipe", "pipe"]
   });
-  if (committedTask.status !== 0 || sha256(committedTask.stdout) !== taskInput.digest) {
+  const committedDigest = committedTask.status === 0
+    ? (perAssignment ? taskFenceDigest(committedTask.stdout) : sha256(committedTask.stdout))
+    : null;
+  if (committedDigest !== expected) {
     throw new Error(`execution checkpoint source_revision이 linked task bytes를 resolve하지 못합니다: ${taskInput.relativePath}`);
   }
 }
@@ -2330,6 +2379,15 @@ async function captureLoopEnabledTaskCheckpoints(repoRoot, checkpointRoot) {
       if (task.status === "draft" && task.loop_state === "ready") continue;
       throw new Error(`loop-enabled task에 checkpoint_ref가 없습니다: ${taskRelativePath}`);
     }
+    const taskLayout = task.checkpoint_layout ?? "single";
+    if (taskLayout === "per-assignment") {
+      const candidate = await captureAssignmentCheckpoints(repoRoot, task, taskInput, taskRelativePath);
+      if (candidate) candidates.push(candidate);
+      continue;
+    }
+    if (taskLayout !== "single") {
+      throw new Error(`loop-enabled task checkpoint_layout이 지원되지 않습니다: ${taskRelativePath}`);
+    }
     if (typeof task.checkpoint_ref !== "string"
       || !/^docs\/checkpoints\/[^/\\]+\.md$/.test(task.checkpoint_ref)) {
       throw new Error(`loop-enabled task checkpoint_ref가 canonical docs/checkpoints/*.md 경로가 아닙니다: ${taskRelativePath}`);
@@ -2357,6 +2415,82 @@ async function captureLoopEnabledTaskCheckpoints(repoRoot, checkpointRoot) {
     });
   }
   return candidates;
+}
+
+async function captureAssignmentCheckpoints(repoRoot, task, taskInput, taskRelativePath) {
+  const directory = `docs/checkpoints/${task.doc_id}/`;
+  if (task.checkpoint_ref !== directory) {
+    throw new Error(`per-assignment task checkpoint_ref가 ${directory}가 아닙니다: ${taskRelativePath}`);
+  }
+  const resolved = await resolveInsideRoot(repoRoot, directory.slice(0, -1));
+  let directoryStat;
+  try {
+    directoryStat = await lstat(resolved);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    directoryStat = null;
+  }
+  if (directoryStat && (directoryStat.isSymbolicLink() || !directoryStat.isDirectory())) {
+    throw new Error(`per-assignment checkpoint directory는 symlink가 아닌 directory여야 합니다: ${directory}`);
+  }
+  const names = directoryStat
+    ? (await readdir(resolved, { withFileTypes: true }))
+      .filter((entry) => entry.name.endsWith(".md"))
+      .sort((left, right) => left.name.localeCompare(right.name, "en"))
+    : [];
+  const assignments = [];
+  for (const entry of names) {
+    if (!entry.isFile()) throw new Error(`assignment checkpoint는 regular file이어야 합니다: ${directory}${entry.name}`);
+    const relativePath = `${directory}${entry.name}`;
+    const input = await captureRepositoryFile(repoRoot, relativePath, "assignment checkpoint");
+    if (input.state !== "file") throw new Error(`assignment checkpoint가 안전한 repository regular file이 아닙니다: ${relativePath}`);
+    const parsed = parseExecutionCheckpoint(input);
+    if (parsed.checkpoint.checkpoint_layout !== "per-assignment"
+      || parsed.checkpoint.task_id !== task.doc_id
+      || parsed.checkpoint.task_contract_revision !== task.task_contract_revision) {
+      throw new Error(`assignment checkpoint가 task id/revision/layout과 일치하지 않습니다: ${relativePath}`);
+    }
+    verifyTaskSourceFence(repoRoot, taskInput, parsed.checkpoint);
+    const supportInputs = parsed.checkpoint.loop_state === "succeeded"
+      ? await captureSucceededSupport(repoRoot, parsed.checkpoint, relativePath)
+      : [];
+    assignments.push({ ...parsed, input, supportInputs });
+  }
+  if (assignments.length === 0) {
+    if (task.status === "draft" && task.loop_state === "ready") return null;
+    throw new Error(`active per-assignment task에 assignment checkpoint가 없습니다: ${taskRelativePath}`);
+  }
+  const derived = aggregateAssignmentLoopState(assignments.map(({ checkpoint }) => checkpoint));
+  if (derived !== task.loop_state) {
+    throw new Error(`per-assignment task loop_state가 배정 checkpoint 집계(${derived})와 일치하지 않습니다: ${taskRelativePath}`);
+  }
+  // The representative checkpoint is the most recent assignment in the derived state.
+  const representative = [...assignments]
+    .sort((left, right) => Number(right.checkpoint.loop_state === derived) - Number(left.checkpoint.loop_state === derived)
+      || right.recordedAtMs - left.recordedAtMs
+      || left.input.relativePath.localeCompare(right.input.relativePath, "en"))[0];
+  return {
+    checkpoint: { ...representative.checkpoint, loop_state: derived },
+    recordedAtMs: Math.max(...assignments.map(({ recordedAtMs }) => recordedAtMs)),
+    input: representative.input,
+    task,
+    taskInput,
+    supportInputs: assignments.flatMap(({ input, supportInputs }) => [
+      ...(input === representative.input ? [] : [{ label: "assignment checkpoint", relativePath: input.relativePath, fence: input.fence }]),
+      ...supportInputs
+    ]),
+    assignments: assignments.map(({ checkpoint, input }) => ({
+      assignmentId: checkpoint.assignment_id,
+      actorRole: checkpoint.actor_role,
+      source: input.relativePath,
+      loopState: checkpoint.loop_state,
+      stopReason: checkpoint.loop_state === "stopped" ? checkpoint.stop_reason : null,
+      nextActor: checkpoint.next_actor,
+      nextAction: checkpoint.next_action,
+      checkpointSeq: checkpoint.checkpoint_seq,
+      recordedAt: checkpoint.recorded_at
+    }))
+  };
 }
 
 function executionSelectionPriority(candidate) {
@@ -2408,7 +2542,9 @@ async function readExecutionCheckpoint(repoRoot, checkpointRoot) {
         nextActor: selected.checkpoint.next_actor,
         nextAction: selected.checkpoint.next_action,
         recordedAt: selected.checkpoint.recorded_at,
-        budget: selected.checkpoint.budget
+        budget: selected.checkpoint.budget,
+        checkpointLayout: selected.assignments ? "per-assignment" : "single",
+        ...(selected.assignments ? { assignments: selected.assignments } : {})
       },
       inputs: candidates.flatMap(({ input, taskInput, supportInputs }) => ([
         {

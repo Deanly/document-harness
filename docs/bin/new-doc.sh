@@ -514,6 +514,12 @@ if [[ -e "$OUTPUT" ]]; then
 fi
 
 render_template "$TEMPLATE" "$OUTPUT" "$DOC_ID" "$TITLE" "$ISSUANCE_APPROVAL_REF" "$RELATED_INITIATIVE" "$INITIATIVE_RELATION" "$RELATED_PROJECT" "$DESIGN_KIND" "$BOUNDED_CONTEXT"
+if [[ "$TYPE" == "task" ]] && [[ -f "$ROOT_DIR/lib/harness-profile.mjs" ]]; then
+  DEFAULT_CHECKPOINT_LAYOUT="$(node "$ROOT_DIR/lib/harness-profile.mjs" --root "$(dirname "$ROOT_DIR")" get orchestrator.checkpoint_layout)"
+  if [[ "$DEFAULT_CHECKPOINT_LAYOUT" == "per-assignment" ]]; then
+    perl -0pi -e 's/^checkpoint_layout: single$/checkpoint_layout: per-assignment/m; s/^- Checkpoint Layout: single$/- Checkpoint Layout: per-assignment/m' "$OUTPUT"
+  fi
+fi
 if [[ "$NUMBERED_DOC" == "true" ]] && is_provisional_mode; then
   echo "hint: provisional draft rendered; run issue-doc-bridge.sh finalize-provisional on the integration branch to assign its number" >&2
 elif [[ "$NUMBERED_DOC" == "true" ]]; then

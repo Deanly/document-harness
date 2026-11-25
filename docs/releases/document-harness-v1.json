@@ -726,6 +726,12 @@
       "sourcePath": "docs/lib/provisional-docs.mjs",
       "targetPath": "docs/lib/provisional-docs.mjs",
       "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/_templates/execution-assignment-checkpoint.md",
+      "targetPath": "docs/_templates/execution-assignment-checkpoint.md",
+      "profiles": ["core"],
+      "artifactType": "template"
     }
   ],
   "verification": {
@@ -806,7 +812,8 @@
       "docs/lib/external-approval.mjs",
       "docs/bin/validate-external-approval.sh",
       "docs/guide/external-orchestrator-integration.md",
-      "docs/lib/provisional-docs.mjs"
+      "docs/lib/provisional-docs.mjs",
+      "docs/_templates/execution-assignment-checkpoint.md"
     ],
     "requiredGateIds": [
       "view-doctor",

@@ -250,6 +250,17 @@ recorded_at: "2026-07-15T15:00:00+09:00"
 - 실행 가능한 non-terminal state는 iteration/time budget이 남아 있어야 합니다. limit에 도달한 미완료 attempt는 `stopped / BUDGET_EXCEEDED`이고, 마지막 허용 action에서 barrier를 완료한 `succeeded`만 limit과 공존할 수 있습니다.
 - 다음 실행이 goal, constraint, 마지막 valid evidence, 다음 actor/action, resume condition을 복구하지 못하면 checkpoint가 불완전합니다.
 
+## Multi-Actor Checkpoints
+
+v1 checkpoint는 task당 파일 하나(`docs/checkpoints/<TASK-ID>-execution.md`)이고 task `loop_state`를 mirror합니다. 여러 작업자가 같은 task를 병렬로 수행하면 같은 파일을 동시에 고쳐 병합 충돌이 나고, 한 작업자의 상태 변경이 다른 작업자의 source fence를 깨뜨립니다. 그래서 task는 opt-in으로 `checkpoint_layout: per-assignment`를 선언할 수 있습니다. 선언이 없으면 기존 단일 파일 v1 그대로입니다.
+
+- 경로: `checkpoint_ref: docs/checkpoints/<TASK-ID>/`, 배정마다 `docs/checkpoints/<TASK-ID>/<assignment-id>.md`(템플릿 `docs/_templates/execution-assignment-checkpoint.md`). 배정 파일은 그 배정의 작업자만 갱신합니다.
+- 식별: `assignment_id`(파일 이름과 같음), `actor_role`(역할 ID), `checkpoint_id: <TASK-ID>:<assignment-id>:A<attempt>:C<seq>`. attempt/checkpoint sequence는 배정마다 단조 증가합니다.
+- 파생 요약: task `loop_state`는 배정 checkpoint들의 집계이며 별도 요약 파일을 두지 않습니다. 우선순위는 `stopped`(CONFLICT/SAFETY) > `awaiting_user` > `needs_review` > `awaiting_external` > 진행 중(`running` 또는 일부 `ready`) > 모두 `ready` > 그 밖의 `stopped` > 모두 `succeeded`입니다. `validate-execution-loop.sh`와 Board projection이 같은 규칙으로 계산하고 불일치를 거부합니다.
+- source fence: 배정 checkpoint의 `source_hash`는 task bytes에서 `loop_state:`와 `- Loop State:` 줄을 뺀 SHA-256입니다(`linked_task_bytes_excluding_loop_state_mirror`). 집계가 바뀌어도 다른 배정이 stale해지지 않지만, 목표·범위 등 계약이 바뀌면 모든 배정이 stale해집니다.
+- 행위자: `next_actor`는 `agent`/`reviewer` 대신 `role:<id>`(예: `role:ai-domain-expert`)를 쓸 수 있습니다. 단일 파일 v1에서도 허용됩니다.
+- 완료: 모든 배정이 `succeeded`이고 각 배정이 evidence·receipt barrier를 충족해야 task가 `succeeded`가 됩니다. Board는 대표 배정과 함께 배정 목록(`execution.assignments`)을 투영합니다.
+
 ## Orchestrator-Owned Surfaces
 
 외부 orchestrator가 진행 상태를 관리하면 같은 사실을 task/checkpoint와 orchestrator DB에 이중으로 기록하지 않도록 `document-harness.yaml`의 `orchestrator.surface_owners`로 surface별 소유자를 선언합니다. 기본값은 모두 `harness`이며 `orchestrator.enabled: false`이면 선언은 무시됩니다.
@@ -438,6 +449,7 @@ approval_fence:
 
 ## Change Log
 
+- 2026-11-26: opt-in per-assignment checkpoint layout, 파생 task loop_state, `role:<id>` next actor를 추가했다.
 - 2026-11-26: 외부 orchestrator가 진행 상태·WBS·결정 로그·현재 현황·예산을 소유할 수 있는 surface ownership 계약과 외부 식별자 연결을 추가했다.
 - 2026-08-19: decision economy, human-readable approval package, material-delta gate와 최소 action 범위 차단을 추가했다.
 - 2026-07-15: execution checkpoint, receipt provenance, derived local view, attention, approval fence, policy-to-task trace 계약을 생성했다.

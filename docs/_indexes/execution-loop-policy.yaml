@@ -78,6 +78,9 @@ loop_state:
     - reviewer
     - external
     - none
+  # role:<id> (e.g. role:ai-domain-expert) may replace agent or reviewer so an
+  # orchestrator can route the next step to a declared role contract.
+  next_actor_role_pattern: "^role:[a-z0-9][a-z0-9._-]{0,63}$"
   transitions:
     ready:
       - running
@@ -175,6 +178,35 @@ risk:
     - production_or_secret_access
     - high_or_critical_risk
     - policy_exception
+
+checkpoint_layouts:
+  default: single
+  task_key: checkpoint_layout
+  single:
+    path: docs/checkpoints/<TASK-ID>-execution.md
+    task_loop_state: mirror
+    source_hash_target: linked_task_bytes
+  per-assignment:
+    opt_in: true
+    path: docs/checkpoints/<TASK-ID>/<assignment-id>.md
+    checkpoint_ref: docs/checkpoints/<TASK-ID>/
+    template: docs/_templates/execution-assignment-checkpoint.md
+    required_fields:
+      - checkpoint_layout
+      - assignment_id
+      - actor_role
+    checkpoint_id: <TASK-ID>:<assignment-id>:A<attempt>:C<seq>
+    task_loop_state: derived_aggregate
+    source_hash_target: linked_task_bytes_excluding_loop_state_mirror
+    aggregate_precedence:
+      - stopped_conflict_or_safety
+      - awaiting_user
+      - needs_review
+      - awaiting_external
+      - running_or_partially_ready
+      - ready_when_all_ready
+      - stopped_other
+      - succeeded_when_all_succeeded
 
 checkpoint:
   projection: latest_task_execution_state

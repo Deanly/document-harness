@@ -14,6 +14,7 @@ execution_contract: v1
 task_contract_revision: 1
 loop_state: ready
 risk_tier: low
+checkpoint_layout: single
 checkpoint_ref:
 workstream_kind: {{WORKSTREAM_KIND}}
 code_baseline_ref: {{CODE_BASELINE_REF}}
@@ -58,6 +59,7 @@ tags:
 - Task Contract Revision: 1
 - Loop State: ready
 - Risk Tier: low
+- Checkpoint Layout: single
 - Workstream Kind: {{WORKSTREAM_KIND}}
 - Code Baseline Ref: {{CODE_BASELINE_REF}}
 - Document Issuance Ref: {{DOCUMENT_ISSUANCE_REF}}
@@ -185,6 +187,7 @@ Superpowers 실행 계획이 필요하면 해당 계획 ref와 각 검증 가능
 ## Execution Loop
 
 - current checkpoint: 실행 전에는 비워 둘 수 있고, `active` 실행을 시작하면 `docs/checkpoints/<TASK-ID>-execution.md` source path를 연결합니다.
+- 여러 작업자가 병렬로 같은 task를 수행하면 `checkpoint_layout: per-assignment`와 `checkpoint_ref: docs/checkpoints/<TASK-ID>/`를 쓰고 배정마다 `docs/_templates/execution-assignment-checkpoint.md`로 `<assignment>.md`를 만듭니다. 이때 `loop_state`는 배정 checkpoint들의 파생 집계입니다.
 - checkpoint는 current resume snapshot이고 이 task의 `Status`는 append-only milestone/decision history입니다.
 - lifecycle `status`와 `loop_state`를 섞지 않습니다.
 
