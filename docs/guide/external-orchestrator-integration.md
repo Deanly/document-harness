@@ -74,6 +74,20 @@ document-harness를 여러 AI 작업자를 조율하는 외부 orchestrator 아�
 
 식별자는 task frontmatter `orchestrator_task_id: <system>:<id>`와 `issue_key`로 하네스 `T####`와 연결합니다.
 
+## Provisional Numbering
+
+기본 발급(`serial-main`)은 최신 `origin/main`과 일치하는 clean main에서 번호를 직렬 할당하고 main·delivery 브랜치 모두에 push해야 확정됩니다. orchestrator가 원격 반영을 결재로 통제하면 문서마다 결재가 생기므로 `orchestrator.numbering.mode: provisional`을 선택할 수 있습니다.
+
+1. 작업자는 배정 브랜치에서 `./docs/bin/issue-doc-bridge.sh provisional -- task <slug> <P####>`를 실행합니다. 문서는 `docs/provisional/tasks/TMP-T-<8 hex>-<slug>.md`로 생성되고 commit·push는 하지 않습니다. 거버넌스 gate(추진안 activation receipt 확인 등)는 그대로 적용되며 initiative는 provisional로 발급할 수 없습니다.
+2. 임시 ID는 다른 문서·checkpoint에서 정식 ID처럼 참조할 수 있습니다. provisional task도 `validate-execution-loop.sh` 대상이며 checkpoint `task_id`에 임시 ID를 쓸 수 있습니다. 임시 project 아래의 임시 task는 parent 확정 후 lineage 검증을 통과합니다.
+3. 통합 담당은 통합 브랜치(예: orchestrator의 로컬 integration 브랜치)에서 `./docs/bin/issue-doc-bridge.sh finalize-provisional --dry-run`으로 할당 계획을 확인한 뒤 `finalize-provisional`을 실행합니다. 다음 번호 할당, 파일 이동, 참조 일괄 치환, checkpoint 파일·fence 재결속(`source_revision: working-tree`), `docs/receipts/document-provisional/<ID>-from-<hex>.json` 영수증 작성이 한 번에 일어나며 결과는 사람이 검토 후 commit합니다.
+4. 충돌 검출: `validate-document-bridge.sh --all`은 임시 ID 형식·중복, 존재하지 않는 임시 ID 참조, 영수증과 문서 불일치, 서로 다른 브랜치가 같은 번호를 확정한 중복 정식 번호를 실패로 보고합니다. main 반영 전에는 `validate-document-bridge.sh --require-final --all`로 남은 provisional 문서를 막습니다.
+5. 모드가 `serial-main`인데 `docs/provisional/`에 문서가 있으면 실패합니다.
+
+### Dedicated Issuer Role
+
+발급을 한 역할(예: orchestrator의 문서 발급 담당)에 맡기면 사람은 "이 역할이 승인된 추진안·project 아래에서 task/qa 번호를 발급·확정해도 된다"는 상시 승인 하나를 내립니다. 이 상시 승인은 번호 할당과 finalize 실행만 허용하며 initiative 발급, project 신규 발급, 범위·목표 변경, 원격 push 결재를 대신하지 않습니다. 상시 승인은 외부 승인 원장의 결재 ID로 기록하고 문서 발급 담당 역할 계약에 그 범위를 적습니다. 발급 담당은 finalize 결과와 검증 출력을 근거로 남기고, 범위 밖 요청은 사람 결재로 올립니다.
+
 ## Authority Boundary
 
 - 이 guide는 `docs/governance/policy-to-evidence.md`의 External Orchestrator Approval Ledger 계약을 운영 절차로 풀어 씁니다.

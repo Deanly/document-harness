@@ -71,8 +71,8 @@ parent_umbrella_project: self
 // Turns the fixture task into an active/running execution with a checkpoint
 // rendered from the distributed template. `mutateCheckpoint` edits checkpoint
 // text after the task hash is bound; `mutateTask` edits the task before hashing.
-export function activateWithCheckpoint(fixture, { mutateTask = (s) => s, mutateCheckpoint = (s) => s, checkpointRef = "docs/checkpoints/T9001-execution.md" } = {}) {
-  const { root, docs, taskPath } = fixture;
+export function activateWithCheckpoint(fixture, { mutateTask = (s) => s, mutateCheckpoint = (s) => s, taskId = "T9001", taskPath = fixture.taskPath, checkpointRef = `docs/checkpoints/${taskId}-execution.md` } = {}) {
+  const { root, docs } = fixture;
   let task = readFileSync(taskPath, "utf8")
     .replace(/^status: draft$/m, "status: active")
     .replace(/^- Status: draft$/m, "- Status: active")
@@ -86,7 +86,7 @@ export function activateWithCheckpoint(fixture, { mutateTask = (s) => s, mutateC
   task = mutateTask(task);
   writeFileSync(taskPath, task);
   let checkpoint = readFileSync(path.join(docs, "_templates", "execution-checkpoint.md"), "utf8")
-    .replaceAll("{{TASK_ID}}", "T9001")
+    .replaceAll("{{TASK_ID}}", taskId)
     .replaceAll("{{ATTEMPT_SEQ}}", "1")
     .replaceAll("{{CHECKPOINT_SEQ}}", "1")
     .replaceAll("{{SOURCE_HASH}}", sha256(task))

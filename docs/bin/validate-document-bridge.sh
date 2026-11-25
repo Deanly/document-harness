@@ -4,18 +4,24 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 REMOTE_MODE="false"
+REQUIRE_FINAL="false"
 TARGET=""
 ERRORS=0
 
 usage() {
   cat <<'EOF'
 Usage:
-  ./docs/bin/validate-document-bridge.sh [--remote] <receipt.json|--all>
+  ./docs/bin/validate-document-bridge.sh [--remote] [--require-final] <receipt.json|--all>
 
 Without --remote, validates immutable refs, receipt/document alignment and that
 the bridge changes document-control paths only. --remote additionally requires
 the exact finalization commit to be reachable from origin/main and the receipt's
 origin/<deliveryBranch>.
+
+With --all it also checks provisional issuance (docs/provisional/): temporary ID
+format and uniqueness, dangling temporary references, provisional finalization
+receipts, and duplicate canonical numbers across docs/{initiatives,projects,tasks,qa}.
+--require-final refuses any remaining provisional document (integration gate).
 EOF
 }
 
@@ -232,10 +238,13 @@ validate_receipt() {
   fi
 }
 
-if [[ "${1:-}" == "--remote" ]]; then
-  REMOTE_MODE="true"
+while [[ "${1:-}" == "--remote" || "${1:-}" == "--require-final" ]]; do
+  case "$1" in
+    --remote) REMOTE_MODE="true" ;;
+    --require-final) REQUIRE_FINAL="true" ;;
+  esac
   shift
-fi
+done
 TARGET="${1:-}"
 if [[ -z "$TARGET" || $# -ne 1 ]]; then
   usage >&2
@@ -246,6 +255,13 @@ if [[ "$TARGET" == "--all" ]]; then
   while IFS= read -r receipt; do
     validate_receipt "${receipt#$REPO_ROOT/}"
   done < <(find "$REPO_ROOT/docs/receipts/document-issuance" -type f -name '*.json' 2>/dev/null | sort)
+  provisional_args=(--root "$REPO_ROOT" check)
+  [[ "$REQUIRE_FINAL" == "true" ]] && provisional_args+=(--require-final)
+  if ! provisional_output="$(node "$REPO_ROOT/docs/lib/provisional-docs.mjs" "${provisional_args[@]}" 2>&1)"; then
+    while IFS= read -r line; do
+      [[ -n "$line" ]] && error "${line#error: }"
+    done <<< "$provisional_output"
+  fi
 else
   validate_receipt "${TARGET#./}"
 fi

@@ -32,6 +32,9 @@ Notes:
   complete explicit legacy Project lineage is accepted only as a migration grandfathering case.
   No default I0001/P0001 is inferred.
   In bridge mode this low-level renderer creates the draft without committing it.
+  Provisional mode (issue-doc-bridge.sh provisional, only with
+  orchestrator.numbering.mode: provisional) renders project/task/qa drafts with a
+  temporary TMP-<P|T|QA>-<8 hex> ID under docs/provisional/ on the current branch.
 EOF
 }
 
@@ -96,7 +99,18 @@ next_number() {
   fi
 }
 
+is_provisional_mode() {
+  [[ "${HARNESS_PROVISIONAL_MODE:-}" == "1" ]]
+}
+
 require_numbered_doc_issue_context() {
+  if is_provisional_mode; then
+    if [[ ! "${HARNESS_PROVISIONAL_ID:-}" =~ ^TMP-(P|T|QA)-[0-9a-f]{8}$ ]]; then
+      echo "error: provisional issuance requires HARNESS_PROVISIONAL_ID=TMP-<P|T|QA>-<8 hex>" >&2
+      exit 1
+    fi
+    return
+  fi
   if [[ "${HARNESS_DOCUMENT_BRIDGE_MODE:-}" == "1" ]]; then
     local required_name
     for required_name in \
@@ -267,7 +281,11 @@ require_task_parent_lineage() {
   local umbrella_initiative
   local parent_umbrella_project
 
-  require_parent_doc "$ROOT_DIR/projects" "$project_id" "task"
+  if [[ "$project_id" =~ ^TMP-P-[0-9a-f]{8}$ ]]; then
+    require_parent_doc "$ROOT_DIR/provisional/projects" "$project_id" "task"
+  else
+    require_parent_doc "$ROOT_DIR/projects" "$project_id" "task"
+  fi
   project_path="$PARENT_DOC_PATH"
   lineage_contract="$(frontmatter_scalar "$project_path" "lineage_contract")"
   related_initiative="$(frontmatter_scalar "$project_path" "related_initiative")"
@@ -336,6 +354,10 @@ fi
 
 case "$TYPE" in
   initiative)
+    if is_provisional_mode; then
+      echo "error: initiative issuance always needs serial numbering and an exact human issuance approval; provisional mode supports project, task, and qa" >&2
+      exit 1
+    fi
     ISSUANCE_APPROVAL_REF="$ARG3"
     if [[ -n "$ARG4" ]]; then
       echo "error: initiative accepts only <slug> <issuance-approval-ref>" >&2
@@ -357,7 +379,11 @@ case "$TYPE" in
     ;;
   task)
     RELATED_PROJECT="$ARG3"
-    if [[ ! "$RELATED_PROJECT" =~ ^P[0-9]{4}$ || -n "$ARG4" ]]; then
+    if [[ ! "$RELATED_PROJECT" =~ ^P[0-9]{4}$ ]] && ! { is_provisional_mode && [[ "$RELATED_PROJECT" =~ ^TMP-P-[0-9a-f]{8}$ ]]; }; then
+      echo "error: task issuance requires exactly one existing parent project ID in P#### format" >&2
+      exit 1
+    fi
+    if [[ -n "$ARG4" ]]; then
       echo "error: task issuance requires exactly one existing parent project ID in P#### format" >&2
       exit 1
     fi
@@ -464,6 +490,21 @@ esac
 
 if [[ "$NUMBERED_DOC" == "true" ]]; then
   require_numbered_doc_issue_context
+  if is_provisional_mode; then
+    case "$TYPE" in
+      project) PROVISIONAL_PREFIX="P"; PROVISIONAL_SUBDIR="projects" ;;
+      task) PROVISIONAL_PREFIX="T"; PROVISIONAL_SUBDIR="tasks" ;;
+      qa) PROVISIONAL_PREFIX="QA"; PROVISIONAL_SUBDIR="qa" ;;
+      *) echo "error: provisional mode supports project, task, and qa only" >&2; exit 1 ;;
+    esac
+    if [[ "$HARNESS_PROVISIONAL_ID" != "TMP-${PROVISIONAL_PREFIX}-"* ]]; then
+      echo "error: provisional ID $HARNESS_PROVISIONAL_ID does not match document type $TYPE" >&2
+      exit 1
+    fi
+    DOC_DIR="$ROOT_DIR/provisional/$PROVISIONAL_SUBDIR"
+    DOC_ID="$HARNESS_PROVISIONAL_ID"
+    OUTPUT="$DOC_DIR/${DOC_ID}-${SLUG}.md"
+  fi
   mkdir -p "$DOC_DIR"
 fi
 
@@ -473,7 +514,9 @@ if [[ -e "$OUTPUT" ]]; then
 fi
 
 render_template "$TEMPLATE" "$OUTPUT" "$DOC_ID" "$TITLE" "$ISSUANCE_APPROVAL_REF" "$RELATED_INITIATIVE" "$INITIATIVE_RELATION" "$RELATED_PROJECT" "$DESIGN_KIND" "$BOUNDED_CONTEXT"
-if [[ "$NUMBERED_DOC" == "true" ]]; then
+if [[ "$NUMBERED_DOC" == "true" ]] && is_provisional_mode; then
+  echo "hint: provisional draft rendered; run issue-doc-bridge.sh finalize-provisional on the integration branch to assign its number" >&2
+elif [[ "$NUMBERED_DOC" == "true" ]]; then
   if [[ "${HARNESS_DOCUMENT_BRIDGE_MODE:-}" != "1" ]]; then
     echo "error: numbered document renderer escaped bridge mode" >&2
     exit 1

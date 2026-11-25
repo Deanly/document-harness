@@ -721,6 +721,11 @@
       "sourcePath": "docs/guide/external-orchestrator-integration.md",
       "targetPath": "docs/guide/external-orchestrator-integration.md",
       "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/lib/provisional-docs.mjs",
+      "targetPath": "docs/lib/provisional-docs.mjs",
+      "profiles": ["core"]
     }
   ],
   "verification": {
@@ -800,7 +805,8 @@
       "docs/lib/harness-profile.mjs",
       "docs/lib/external-approval.mjs",
       "docs/bin/validate-external-approval.sh",
-      "docs/guide/external-orchestrator-integration.md"
+      "docs/guide/external-orchestrator-integration.md",
+      "docs/lib/provisional-docs.mjs"
     ],
     "requiredGateIds": [
       "view-doctor",

@@ -73,6 +73,11 @@ orchestrator:
     decision_log: harness
     current_status: harness
     budget: harness
+  # serial-main keeps origin/main serial issuance (issue-doc-bridge.sh).
+  # provisional lets project/task/qa use TMP-* IDs on work branches until
+  # finalize-provisional assigns numbers on the integration branch.
+  numbering:
+    mode: serial-main
   external_approval:
     # argv list; the command receives one JSON request on stdin and must print
     # a JSON confirmation. Empty keeps repository receipts self-contained.

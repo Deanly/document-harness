@@ -28,6 +28,13 @@ HP_OWNER_CURRENT_STATUS="harness"
 HP_OWNER_BUDGET="harness"
 HP_BUDGET_MODE="enforced"
 HP_CHECKPOINT_LAYOUT="single"
+HP_NUMBERING_MODE="serial-main"
+
+# Task IDs are T#### or, with provisional numbering, TMP-T-<8 hex> until finalized.
+is_task_id() {
+  [[ "$1" =~ ^T[0-9]{4}$ ]] && return 0
+  [[ "$HP_NUMBERING_MODE" == "provisional" && "$1" =~ ^TMP-T-[0-9a-f]{8}$ ]]
+}
 
 error_count=0
 
@@ -70,6 +77,7 @@ load_harness_profile() {
       HP_OWNER_BUDGET=*) HP_OWNER_BUDGET="${line#*=}" ;;
       HP_BUDGET_MODE=*) HP_BUDGET_MODE="${line#*=}" ;;
       HP_CHECKPOINT_LAYOUT=*) HP_CHECKPOINT_LAYOUT="${line#*=}" ;;
+      HP_NUMBERING_MODE=*) HP_NUMBERING_MODE="${line#*=}" ;;
     esac
   done <<< "$profile_env"
 }
@@ -741,7 +749,7 @@ find_task_by_id() {
   local file
 
   shopt -s nullglob
-  for file in "$DOCS_DIR"/tasks/T*.md; do
+  for file in "$DOCS_DIR"/tasks/T*.md "$DOCS_DIR"/provisional/tasks/TMP-T-*.md; do
     if [[ "$(frontmatter_scalar "$file" doc_id)" == "$wanted_id" ]]; then
       printf '%s\n' "$file"
       shopt -u nullglob
@@ -823,8 +831,8 @@ validate_checkpoint() {
     "checkpoint resume_when in ${file#$REPO_ROOT/}"
 
   task_id="$(frontmatter_scalar "$file" task_id)"
-  if [[ ! "$task_id" =~ ^T[0-9]{4}$ ]]; then
-    error "checkpoint task_id must match T####: ${file#$REPO_ROOT/}: $task_id"
+  if ! is_task_id "$task_id"; then
+    error "checkpoint task_id must match T#### (or TMP-T-<8 hex> with provisional numbering): ${file#$REPO_ROOT/}: $task_id"
   elif task_file="$(find_task_by_id "$task_id")"; then
     if [[ "$(frontmatter_scalar "$task_file" execution_contract)" != "v1" ]]; then
       error "checkpoint task is not opted into execution_contract v1: $task_id"
@@ -1072,7 +1080,7 @@ validate_opt_in_task() {
   validate_orchestrator_ref_value "$(frontmatter_scalar "$file" current_focus)" current_status "$HP_OWNER_CURRENT_STATUS" \
     "task current_focus in ${file#$REPO_ROOT/}"
 
-  [[ "$task_id" =~ ^T[0-9]{4}$ ]] || error "opt-in task doc_id must match T####: ${file#$REPO_ROOT/}"
+  is_task_id "$task_id" || error "opt-in task doc_id must match T#### (or TMP-T-<8 hex> with provisional numbering): ${file#$REPO_ROOT/}"
   [[ "$task_revision" =~ ^[1-9][0-9]*$ ]] || \
     error "opt-in task task_contract_revision must be a positive integer: ${file#$REPO_ROOT/}"
   is_task_status "$task_status" || error "unsupported task status '$task_status': ${file#$REPO_ROOT/}"
@@ -1114,7 +1122,7 @@ validate_all() {
   local file
 
   shopt -s nullglob
-  for file in "$DOCS_DIR"/tasks/T*.md; do
+  for file in "$DOCS_DIR"/tasks/T*.md "$DOCS_DIR"/provisional/tasks/TMP-T-*.md; do
     validate_opt_in_task "$file"
   done
   for file in "$DOCS_DIR"/checkpoints/*.md; do
