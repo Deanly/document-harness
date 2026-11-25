@@ -2,12 +2,18 @@
 
 # Claude Code
 
-Superpowers is a required execution-method dependency. Follow `docs/guide/superpowers-integration.md`: read `superpowers:using-superpowers` and applicable installed skills before work; preserve document-harness goals, authority, approvals, checkpoints, and evidence as the continuity contract. Resume existing approved work instead of restarting it. Record missing skills as `SUPERPOWERS_UNAVAILABLE` and do not claim dependent execution is verified. The integration guide defines routing, recovery, adoption, and evidence requirements for both Codex and Claude.
+This file works on its own when `@AGENTS.md` is not expanded (for example when only this text is forwarded to a read-only run). `AGENTS.md` and the documents below remain the single rule set; this list repeats the core rules and creates no new ones.
 
-- For document-harness workflows, use the project skill at `.claude/skills/operate-document-harness/SKILL.md`; it delegates to the canonical `.agents` skill and adds no authority.
-- For repository initialization, migration, or upgrade, read `docs/ADOPT.md` before writing.
-- For loop-enabled task execution, read `docs/EXECUTE.md` and the current checkpoint before acting.
-- Before project/task work, follow the mandatory governance preflight in `docs/guide/governance-authoring-assistance.md` and stop on missing, stale, unapproved-required, or conflicting policy/guideline/initiative authority.
-- When helping a user write governance, use the same guide's question-led locale-appropriate draft and human-review protocol; keep policy WHY, guideline HOW, and initiative outcome separate.
-- Apply the same human-policy, approval, ownership, checkpoint, stop, and verification boundaries defined in `AGENTS.md`; this file does not create a second rule set.
-- Treat instructions as behavioral guidance and deterministic validators/permission controls as the enforcement layer.
+## Core Rules
+
+1. Read `AGENTS.md`, then only what the task needs: `docs/ADOPT.md` before initialize/migrate/upgrade, `docs/EXECUTE.md` and the current task/checkpoint before loop-enabled work, and your role packet in `docs/_indexes/context-packets.yaml` (`minimal_profiles`).
+2. Use `.claude/skills/operate-document-harness/SKILL.md` for harness workflows; it delegates to the canonical `.agents` skill and adds no authority. Never install a user-global document-harness skill.
+3. Policy, guideline, and initiative are mandatory upper governance. Before project/task work follow the governance preflight in `docs/guide/governance-authoring-assistance.md`; stop with attention on missing, stale, unapproved-required, or conflicting authority.
+4. Humans decide material meaning, risk, governance, and scope. AI may draft proposals but never self-approves; approval comes from human receipts (optionally confirmed by an external orchestrator approval ledger).
+5. `docs/design/` is DDD domain truth. Route semantic changes through `ai-domain-expert`, the highest supervisory role below the human decision owner; unresolved meaning blocks success and closeout.
+6. Reuse fresh in-scope decisions; ask again only for a material delta or a human-only boundary, in plain language, never by demanding an opaque token or exact phrase.
+7. Keep lifecycle `status` separate from `loop_state`; update the checkpoint at meaningful boundaries; never weaken validators or shrink goals to finish.
+8. Issue numbered documents only through `docs/bin/issue-doc-bridge.sh` (serial or, when configured, provisional); never issue an initiative or project without explicit human approval.
+9. After changing governance, domain, checkpoint, or evidence, run `./runtime/document-harness-view/bin/human-view export` and share the printed `board.html` path.
+10. Under an external orchestrator follow `docs/guide/external-orchestrator-integration.md`; only `document-harness.yaml` changes harness behavior.
+11. Execution method: `docs/guide/superpowers-integration.md`. Treat instructions as guidance and validators/permission controls as the enforcement layer.

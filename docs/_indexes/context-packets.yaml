@@ -335,3 +335,61 @@ packets:
       - unrelated_source_roots
     section_only:
       - docs/architecture/harness-language.md
+
+# Smallest reading sets for orchestrated or parallel workers. Each profile lists
+# what every session of that role must read (`always`, at most 6 entries), what
+# it reads only when the trigger applies (`on_demand`), and the full packet it
+# expands to when the minimal set is not enough. docs/EXECUTE.md Load Order is
+# the full profile; these profiles never remove a governance or authority check,
+# they only avoid loading documents a role does not use.
+minimal_profiles:
+  orchestrated_worker:
+    always:
+      - AGENTS.md
+      - current_task_doc
+      - current_execution_checkpoint_or_assignment_checkpoint
+      - exact_policy_guideline_initiative_refs_from_task
+    on_demand:
+      - affected_domain_model_sections
+      - docs/EXECUTE.md
+      - directly_required_guide_or_validator
+    expands_to: execution_resume
+  orchestrated_coordinator:
+    always:
+      - AGENTS.md
+      - docs/guide/external-orchestrator-integration.md
+      - current_task_doc
+      - assignment_checkpoint_summaries
+    on_demand:
+      - docs/guide/ddd-domain-design.md
+      - docs/_indexes/execution-loop-policy.yaml
+    expands_to: project_task_execution
+  ai_domain_expert_minimal:
+    always:
+      - AGENTS.md
+      - docs/_templates/roles/ai-domain-expert.json
+      - affected_domain_model_sections
+      - current_task_doc
+    on_demand:
+      - docs/guide/ddd-domain-design.md
+      - implementation_evidence_bytes
+    expands_to: role_ai_domain_expert
+  document_issuer:
+    always:
+      - AGENTS.md
+      - docs/_templates/roles/document-issuer.json
+      - parent_project_and_initiative_docs
+    on_demand:
+      - docs/guide/external-orchestrator-integration.md
+      - docs/guide/initiative-governance.md
+    expands_to: project_task_execution
+  closeout_owner:
+    always:
+      - AGENTS.md
+      - docs/_templates/roles/closeout-owner.json
+      - current_task_doc
+      - current_execution_checkpoint_or_assignment_checkpoint
+    on_demand:
+      - docs/guide/goal-locked-completion.md
+      - latest_decision_and_verification_receipts
+    expands_to: closeout

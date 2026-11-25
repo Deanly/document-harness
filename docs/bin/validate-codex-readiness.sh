@@ -18,7 +18,11 @@ unset __validator_json __validator_args __arg
 
 DOCS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_ROOT="$(cd "$DOCS_DIR/.." && pwd)"
-MAX_AGENTS_BYTES=32768
+MAX_AGENTS_BYTES=12288
+MAX_CLAUDE_BYTES=8192
+# Some orchestrators forward only CLAUDE.md text (without resolving @imports)
+# and cap it at 32 KiB; AGENTS.md + CLAUDE.md together must stay below that.
+MAX_ENTRY_TOTAL_BYTES=32768
 
 require_file() {
   local path="$1"
@@ -135,11 +139,65 @@ require_contains "$CODEX_HARNESS_SKILL" '## Superpowers Method'
 require_contains "$DOCS_DIR/_templates/execution-checkpoint.md" '## Superpowers Method Evidence'
 require_contains "$DOCS_DIR/releases/document-harness-v1.json" '"sourcePath": "docs/guide/superpowers-integration.md"'
 
-agents_bytes="$(wc -c < "$AGENTS_FILE" | tr -d '[:space:]')"
-if (( agents_bytes > MAX_AGENTS_BYTES )); then
-  echo "error: AGENTS.md is ${agents_bytes} bytes, above ${MAX_AGENTS_BYTES}" >&2
+entry_bytes() {
+  wc -c < "$1" | tr -d '[:space:]'
+}
+for agents_surface in "$AGENTS_FILE" "$AGENTS_TEMPLATE" "$DOCS_DIR/_templates/adoption/agents.md"; do
+  agents_bytes="$(entry_bytes "$agents_surface")"
+  if (( agents_bytes > MAX_AGENTS_BYTES )); then
+    echo "error: ${agents_surface#$REPO_ROOT/} is ${agents_bytes} bytes, above ${MAX_AGENTS_BYTES}" >&2
+    exit 1
+  fi
+done
+for claude_surface in "$CLAUDE_FILE" "$CLAUDE_TEMPLATE"; do
+  claude_bytes="$(entry_bytes "$claude_surface")"
+  if (( claude_bytes > MAX_CLAUDE_BYTES )); then
+    echo "error: ${claude_surface#$REPO_ROOT/} is ${claude_bytes} bytes, above ${MAX_CLAUDE_BYTES}" >&2
+    exit 1
+  fi
+  # Self-contained core rules for runs that forward CLAUDE.md text without @imports.
+  for core_marker in '## Core Rules' 'governance-authoring-assistance.md' 'ai-domain-expert' \
+    'docs/bin/issue-doc-bridge.sh' 'human-view export' 'never self-approves' 'context-packets.yaml' \
+    'external-orchestrator-integration.md'; do
+    require_contains "$claude_surface" "$core_marker"
+  done
+done
+entry_total=$(( $(entry_bytes "$AGENTS_FILE") + $(entry_bytes "$CLAUDE_FILE") ))
+if (( entry_total > MAX_ENTRY_TOTAL_BYTES )); then
+  echo "error: AGENTS.md + CLAUDE.md is ${entry_total} bytes, above ${MAX_ENTRY_TOTAL_BYTES}" >&2
   exit 1
 fi
+if ! node -e '
+  const fs = require("node:fs");
+  const text = fs.readFileSync(process.argv[1], "utf8");
+  const start = text.indexOf("\nminimal_profiles:\n");
+  if (start < 0) { console.error("error: context-packets.yaml has no minimal_profiles"); process.exit(1); }
+  const packets = new Set([...text.slice(0, start).matchAll(/^  ([a-z0-9_]+):\s*$/gm)].map((m) => m[1]));
+  const body = text.slice(start + 1).split("\n").slice(1);
+  const profiles = {};
+  let current = null, list = null;
+  for (const line of body) {
+    if (/^\S/.test(line)) break;
+    let m;
+    if ((m = line.match(/^  ([a-z0-9_]+):\s*$/))) { current = profiles[m[1]] = { always: [], on_demand: [], expands_to: null }; list = null; }
+    else if (current && (m = line.match(/^    (always|on_demand):\s*$/))) list = m[1];
+    else if (current && (m = line.match(/^    expands_to:\s*([a-z0-9_]+)\s*$/))) { current.expands_to = m[1]; list = null; }
+    else if (current && list && (m = line.match(/^      -\s+(\S+)\s*$/))) current[list].push(m[1]);
+  }
+  const required = ["orchestrated_worker", "orchestrated_coordinator", "ai_domain_expert_minimal", "document_issuer", "closeout_owner"];
+  const errors = [];
+  for (const name of required) if (!profiles[name]) errors.push(`missing minimal profile ${name}`);
+  for (const [name, profile] of Object.entries(profiles)) {
+    if (profile.always.length < 1 || profile.always.length > 6) errors.push(`minimal profile ${name} must list 1-6 always entries`);
+    if (!profile.always.includes("AGENTS.md")) errors.push(`minimal profile ${name} must always include AGENTS.md`);
+    if (!packets.has(profile.expands_to)) errors.push(`minimal profile ${name} expands_to unknown packet ${profile.expands_to}`);
+  }
+  for (const message of errors) console.error(`error: ${message}`);
+  process.exit(errors.length ? 1 : 0);
+' "$DOCS_DIR/_indexes/context-packets.yaml"; then
+  exit 1
+fi
+require_contains "$EXECUTION_ENTRY" 'minimal_profiles'
 
 for header in \
   "## Repository Map" \

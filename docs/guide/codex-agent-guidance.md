@@ -100,6 +100,8 @@ Root `AGENTS.md` should stay concise and include these sections:
 
 Do not duplicate the full contents of `docs/README.md` in `AGENTS.md`. Link to durable docs and keep only the high-value operating rules that Codex needs before it can safely choose files.
 
+Entry instruction budget (enforced by `validate-codex-readiness.sh`): every `AGENTS.md` surface (root, `docs/_templates/agents.md`, `docs/_templates/adoption/agents.md`) stays at or below 12 KiB, `CLAUDE.md` and `docs/_templates/claude.md` at or below 8 KiB, and root `AGENTS.md` + `CLAUDE.md` together below 32 KiB. Some orchestrators forward only the `CLAUDE.md` text without resolving `@AGENTS.md`, so `CLAUDE.md` keeps a `## Core Rules` list that repeats (never extends) the core contract. Role sessions read the `minimal_profiles` packet for their role from `docs/_indexes/context-packets.yaml` before anything else.
+
 When a source file changed during the current task, or an index cannot prove it contains the required source revision, Codex reads the source file directly and treats the index only as a candidate-selection surface. This rule belongs in both root `AGENTS.md` and the reusable template.
 
 Root guidance also states that AI-authored policy/standard/exception proposals cannot self-approve, lifecycle `status` remains separate from `loop_state`, and meaningful execution transitions update the current checkpoint. Detailed schema stays in the governance and execution guides rather than expanding `AGENTS.md` into a manual.

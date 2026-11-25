@@ -42,7 +42,7 @@ Superpowers is a required execution-method dependency. Follow `docs/guide/superp
 
 ## Load Order
 
-다음 순서만 기본으로 읽고, 관련 없는 문서 전체를 broad-load하지 않습니다.
+아래 11단계는 전체(full) 순서입니다. orchestrator 아래의 작업자처럼 역할이 정해진 세션은 먼저 `docs/_indexes/context-packets.yaml`의 `minimal_profiles`에서 자기 역할 묶음(`always`)만 읽고, 트리거가 생길 때만 `on_demand` 항목과 `expands_to` packet으로 넓힙니다. 최소 묶음도 거버넌스 gate와 authority 확인을 생략하지 않으며 task가 exact ref로 고정한 정책·지침·추진안은 항상 직접 읽습니다. 다음 순서만 기본으로 읽고, 관련 없는 문서 전체를 broad-load하지 않습니다.
 
 1. repository `AGENTS.md`
 2. 이 문서와 `docs/guide/governance-authoring-assistance.md`의 Mandatory Governance Preflight
