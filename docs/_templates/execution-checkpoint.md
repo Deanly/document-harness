@@ -29,6 +29,7 @@ receipts: []
 domain_supervision_refs: []
 domain_decision_refs: []
 budget:
+  mode: enforced
   iterations_used: 0
   iterations_max: 10
   elapsed_minutes: 0
@@ -129,6 +130,8 @@ approval 또는 material decision이 필요하면 먼저 현재 목표, 지금�
 의미 있는 코드·DB·API·event·test 변경 뒤에는 current task와 implementation bytes에 고정된 supervision review를 연결합니다. `decision-required` 또는 `blocked-conflict`는 사람이 Board의 대안·권고·위험을 읽고 결정하거나 충돌이 해소될 때까지 `succeeded`로 전환할 수 없습니다.
 
 ## Budget
+
+`budget.mode`는 `document-harness.yaml`의 `execution_loop.budget_mode`와 같아야 합니다. `enforced`(기본)는 한도 도달 시 `stopped / BUDGET_EXCEEDED` 또는 `succeeded`를 요구하고, `advisory`는 숫자를 기록하되 경고만 남기며, `none`은 orchestrator가 예산과 중단을 소유하므로 숫자 필드를 생략할 수 있습니다.
 
 - Iterations: `0 / 10`
 - Elapsed Minutes: `0 / 60`

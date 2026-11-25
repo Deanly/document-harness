@@ -32,6 +32,7 @@ receipts: []
 domain_supervision_refs: []
 domain_decision_refs: []
 budget:
+  mode: enforced
   iterations_used: 0
   iterations_max: 10
   elapsed_minutes: 0

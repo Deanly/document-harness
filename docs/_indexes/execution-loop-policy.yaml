@@ -158,12 +158,27 @@ stop:
   stopped_to_ready_requires_attempt_increment: true
 
 budget:
+  # enforced: the harness stops work at the declared limits (default, v1 behavior).
+  # advisory: limits are recorded and reported, but the orchestrator decides stops.
+  # none: the orchestrator owns budget and stop; numeric fields may be omitted.
+  modes:
+    - none
+    - advisory
+    - enforced
+  mode_default: enforced
+  mode_source: document-harness.yaml#execution_loop.budget_mode
+  checkpoint_mode_key: budget.mode
+  checkpoint_mode_missing_means: enforced
+  checkpoint_mode_must_equal_profile: true
+  orchestrator_owned_budget_requires: none_or_advisory
   iterations_default: 10
   elapsed_minutes_default: 60
   budget_exhaustion_reason: BUDGET_EXCEEDED
   active_state_requires_remaining_budget: true
   succeeded_may_finish_at_limit: true
   extension_requires_human_directive: true
+  enforcement_applies_to_modes:
+    - enforced
 
 risk:
   vocabulary:

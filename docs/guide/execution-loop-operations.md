@@ -182,7 +182,7 @@ Receipt는 다음 종류를 지원합니다.
 지원 stop reason은 다음 다섯 개뿐입니다.
 
 - `NO_PROGRESS`: hypothesis/action 변경에도 검증 결과가 개선되지 않음
-- `BUDGET_EXCEEDED`: iteration 또는 time budget을 소진함
+- `BUDGET_EXCEEDED`: iteration 또는 time budget을 소진함 (`enforced` 예산 모드에서 하네스가 강제하고, `advisory`·`none`에서는 orchestrator가 같은 이유로 중단을 기록할 수 있음)
 - `BLOCKED`: 필요한 외부 정보·권한·상태가 없음
 - `CONFLICT`: task, policy, directive 또는 source revision이 충돌함
 - `SAFETY`: 안전·보안·비가역성 경계를 넘을 위험이 있음

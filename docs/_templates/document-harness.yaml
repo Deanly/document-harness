@@ -58,6 +58,10 @@ adoption:
   default_mode: plan
   preserve_dirty_worktree: true
   overwrite_project_owned: false
+execution_loop:
+  # enforced (default) stops work at checkpoint budget limits; advisory records
+  # and reports limits; none leaves budget and stop to the orchestrator.
+  budget_mode: enforced
 # Optional external orchestrator binding. With enabled: false (the default) the
 # harness keeps its standalone behavior. See
 # docs/guide/external-orchestrator-integration.md before enabling it.

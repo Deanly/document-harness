@@ -857,6 +857,7 @@ validate_checkpoint() {
   local layout
   local assignment_id
   local actor_role
+  local budget_mode
 
   if [[ ! -f "$file" ]]; then
     error "checkpoint not found: ${file#$REPO_ROOT/}"
@@ -1057,8 +1058,26 @@ validate_checkpoint() {
     done < <(frontmatter_list_items "$file" "$key")
   done
 
+  # Budget mode: a checkpoint without budget.mode keeps the enforced v1 meaning.
+  # A declared mode must equal document-harness.yaml execution_loop.budget_mode so
+  # a single checkpoint cannot relax the repository budget policy.
+  budget_mode="$(frontmatter_nested_scalar "$file" budget mode)"
+  if [[ -n "$budget_mode" ]]; then
+    case "$budget_mode" in
+      none|advisory|enforced) ;;
+      *) error "checkpoint budget.mode must be none|advisory|enforced in ${file#$REPO_ROOT/}" ;;
+    esac
+    [[ "$budget_mode" == "$HP_BUDGET_MODE" ]] || \
+      error "checkpoint budget.mode '$budget_mode' must equal execution_loop.budget_mode '$HP_BUDGET_MODE' in ${file#$REPO_ROOT/}"
+  else
+    budget_mode="enforced"
+  fi
+
   for key in iterations_used iterations_max elapsed_minutes time_limit_minutes; do
     value="$(frontmatter_nested_scalar "$file" budget "$key")"
+    if [[ "$budget_mode" == "none" && -z "$value" ]]; then
+      continue
+    fi
     if [[ ! "$value" =~ ^[0-9]+$ ]]; then
       error "checkpoint budget.$key must be a non-negative integer in ${file#$REPO_ROOT/}"
     fi
@@ -1068,11 +1087,11 @@ validate_checkpoint() {
   iterations_max="$(frontmatter_nested_scalar "$file" budget iterations_max)"
   elapsed_minutes="$(frontmatter_nested_scalar "$file" budget elapsed_minutes)"
   time_limit_minutes="$(frontmatter_nested_scalar "$file" budget time_limit_minutes)"
-  if [[ "$iterations_used" =~ ^[0-9]+$ && "$iterations_max" =~ ^[0-9]+$ ]] && \
+  if [[ "$budget_mode" == "enforced" && "$iterations_used" =~ ^[0-9]+$ && "$iterations_max" =~ ^[0-9]+$ ]] && \
      (( iterations_used > iterations_max )); then
     error "checkpoint budget iterations_used exceeds iterations_max in ${file#$REPO_ROOT/}"
   fi
-  if [[ "$elapsed_minutes" =~ ^[0-9]+$ && "$time_limit_minutes" =~ ^[0-9]+$ ]] && \
+  if [[ "$budget_mode" == "enforced" && "$elapsed_minutes" =~ ^[0-9]+$ && "$time_limit_minutes" =~ ^[0-9]+$ ]] && \
      (( elapsed_minutes > time_limit_minutes )); then
     error "checkpoint budget elapsed_minutes exceeds time_limit_minutes in ${file#$REPO_ROOT/}"
   fi
@@ -1082,11 +1101,16 @@ validate_checkpoint() {
   if [[ "$time_limit_minutes" =~ ^[0-9]+$ ]] && (( time_limit_minutes < 1 )); then
     error "checkpoint budget.time_limit_minutes must be positive in ${file#$REPO_ROOT/}"
   fi
-  if [[ "$iterations_used" =~ ^[0-9]+$ && "$iterations_max" =~ ^[1-9][0-9]*$ && \
+  if [[ "$budget_mode" != "none" && "$iterations_used" =~ ^[0-9]+$ && "$iterations_max" =~ ^[1-9][0-9]*$ && \
         "$elapsed_minutes" =~ ^[0-9]+$ && "$time_limit_minutes" =~ ^[1-9][0-9]*$ ]]; then
     if (( iterations_used >= iterations_max || elapsed_minutes >= time_limit_minutes )); then
       budget_exhausted=1
     fi
+  fi
+  if [[ "$budget_mode" == "advisory" ]] && (( budget_exhausted == 1 )); then
+    echo "warning: advisory budget limit reached in ${file#$REPO_ROOT/}; the orchestrator owns the stop decision" >&2
+  fi
+  if [[ "$budget_mode" == "enforced" ]]; then
     if (( budget_exhausted == 1 )) && [[ "$state" != "stopped" && "$state" != "succeeded" ]]; then
       error "exhausted checkpoint budget requires stopped/BUDGET_EXCEEDED or succeeded in ${file#$REPO_ROOT/}"
     fi

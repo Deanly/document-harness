@@ -2159,32 +2159,43 @@ function parseExecutionCheckpoint(captured) {
   if (Number.isNaN(recordedAtMs)) {
     throw new Error(`execution checkpoint recorded_at이 RFC3339 timestamp가 아닙니다: ${captured.relativePath}`);
   }
+  // budget.mode mirrors document-harness.yaml execution_loop.budget_mode
+  // (validated by validate-execution-loop.sh); a missing mode keeps v1 enforcement.
+  const budgetMode = checkpoint.budget?.mode ?? "enforced";
+  if (!["none", "advisory", "enforced"].includes(budgetMode)) {
+    throw new Error(`execution checkpoint budget.mode가 지원되지 않습니다: ${captured.relativePath}`);
+  }
   for (const key of ["iterations_used", "iterations_max", "elapsed_minutes", "time_limit_minutes"]) {
+    if (budgetMode === "none" && (checkpoint.budget?.[key] === undefined || checkpoint.budget?.[key] === null)) continue;
     if (!Number.isInteger(checkpoint.budget?.[key]) || checkpoint.budget[key] < 0) {
       throw new Error(`execution checkpoint budget.${key}가 non-negative integer가 아닙니다: ${captured.relativePath}`);
     }
   }
-  for (const key of ["iterations_max", "time_limit_minutes"]) {
-    if (checkpoint.budget[key] < 1) {
-      throw new Error(`execution checkpoint budget.${key}가 positive integer가 아닙니다: ${captured.relativePath}`);
+  if (budgetMode !== "none") {
+    for (const key of ["iterations_max", "time_limit_minutes"]) {
+      if (checkpoint.budget[key] < 1) {
+        throw new Error(`execution checkpoint budget.${key}가 positive integer가 아닙니다: ${captured.relativePath}`);
+      }
     }
   }
-  if (checkpoint.budget.iterations_used > checkpoint.budget.iterations_max) {
-    throw new Error(`execution checkpoint iteration budget을 초과했습니다: ${captured.relativePath}`);
-  }
-  if (checkpoint.budget.elapsed_minutes > checkpoint.budget.time_limit_minutes) {
-    throw new Error(`execution checkpoint time budget을 초과했습니다: ${captured.relativePath}`);
-  }
-  const budgetExhausted = checkpoint.budget.iterations_used >= checkpoint.budget.iterations_max
-    || checkpoint.budget.elapsed_minutes >= checkpoint.budget.time_limit_minutes;
-  if (budgetExhausted && !["stopped", "succeeded"].includes(checkpoint.loop_state)) {
-    throw new Error(`execution checkpoint budget이 소진되어 BUDGET_EXCEEDED stop 또는 succeeded가 필요합니다: ${captured.relativePath}`);
-  }
-  if (checkpoint.loop_state === "stopped" && budgetExhausted && checkpoint.stop_reason !== "BUDGET_EXCEEDED") {
-    throw new Error(`소진된 budget의 stopped checkpoint에는 BUDGET_EXCEEDED가 필요합니다: ${captured.relativePath}`);
-  }
-  if (checkpoint.loop_state === "stopped" && checkpoint.stop_reason === "BUDGET_EXCEEDED" && !budgetExhausted) {
-    throw new Error(`BUDGET_EXCEEDED checkpoint가 declared budget limit에 도달하지 않았습니다: ${captured.relativePath}`);
+  if (budgetMode === "enforced") {
+    if (checkpoint.budget.iterations_used > checkpoint.budget.iterations_max) {
+      throw new Error(`execution checkpoint iteration budget을 초과했습니다: ${captured.relativePath}`);
+    }
+    if (checkpoint.budget.elapsed_minutes > checkpoint.budget.time_limit_minutes) {
+      throw new Error(`execution checkpoint time budget을 초과했습니다: ${captured.relativePath}`);
+    }
+    const budgetExhausted = checkpoint.budget.iterations_used >= checkpoint.budget.iterations_max
+      || checkpoint.budget.elapsed_minutes >= checkpoint.budget.time_limit_minutes;
+    if (budgetExhausted && !["stopped", "succeeded"].includes(checkpoint.loop_state)) {
+      throw new Error(`execution checkpoint budget이 소진되어 BUDGET_EXCEEDED stop 또는 succeeded가 필요합니다: ${captured.relativePath}`);
+    }
+    if (checkpoint.loop_state === "stopped" && budgetExhausted && checkpoint.stop_reason !== "BUDGET_EXCEEDED") {
+      throw new Error(`소진된 budget의 stopped checkpoint에는 BUDGET_EXCEEDED가 필요합니다: ${captured.relativePath}`);
+    }
+    if (checkpoint.loop_state === "stopped" && checkpoint.stop_reason === "BUDGET_EXCEEDED" && !budgetExhausted) {
+      throw new Error(`BUDGET_EXCEEDED checkpoint가 declared budget limit에 도달하지 않았습니다: ${captured.relativePath}`);
+    }
   }
   if (!/^[a-f0-9]{64}$/.test(checkpoint.source_hash)) {
     throw new Error(`execution checkpoint source_hash가 SHA-256 형식이 아닙니다: ${captured.relativePath}`);

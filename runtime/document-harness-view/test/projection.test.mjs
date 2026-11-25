@@ -1692,3 +1692,31 @@ test("per-assignment execution derives the task state from parallel assignment c
   assert.equal(mismatch.snapshot.execution.status, "degraded");
   assert.match(mismatch.snapshot.execution.error, /배정 checkpoint 집계\(awaiting_user\)/);
 });
+
+test("execution projection honours advisory and none budget modes", async (t) => {
+  const fixture = await createFixture();
+  t.after(() => rm(fixture.root, { recursive: true, force: true }));
+  const checkpointRoot = path.join(fixture.root, "docs", "checkpoints");
+  const taskRoot = path.join(fixture.root, "docs", "tasks");
+  await mkdir(checkpointRoot, { recursive: true });
+  await mkdir(taskRoot, { recursive: true });
+  await writeFile(path.join(taskRoot, "T0006-budget.md"), taskMarkdown({
+    taskId: "T0006", loopState: "running", checkpointRef: "docs/checkpoints/T0006-execution.md"
+  }), "utf8");
+  const base = checkpointMarkdown({
+    id: "T0006:A1:C1", taskId: "T0006", recordedAt: "2026-11-26T00:00:00.000Z", attemptSeq: 1, checkpointSeq: 1,
+    nextAction: "continue under orchestrator budget", iterationsUsed: 12, iterationsMax: 8
+  });
+  await writeFile(path.join(checkpointRoot, "T0006-execution.md"), base, "utf8");
+  const enforced = await buildProjection({ repoRoot: fixture.root, configPath: fixture.configPath });
+  assert.equal(enforced.snapshot.execution.status, "degraded");
+
+  await writeFile(path.join(checkpointRoot, "T0006-execution.md"), base.replace("budget:\n", "budget:\n  mode: advisory\n"), "utf8");
+  const advisory = await buildProjection({ repoRoot: fixture.root, configPath: fixture.configPath });
+  assert.equal(advisory.snapshot.execution.status, "observed", advisory.snapshot.execution.error);
+
+  await writeFile(path.join(checkpointRoot, "T0006-execution.md"), base.replace(/budget:\n(?:  .*\n)+/, "budget:\n  mode: none\n"), "utf8");
+  const none = await buildProjection({ repoRoot: fixture.root, configPath: fixture.configPath });
+  assert.equal(none.snapshot.execution.status, "observed", none.snapshot.execution.error);
+  assert.equal(none.snapshot.execution.budget.mode, "none");
+});

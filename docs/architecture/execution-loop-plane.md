@@ -247,7 +247,8 @@ recorded_at: "2026-07-15T15:00:00+09:00"
 - `policy_refs`와 `directive_refs`는 trace projection의 explicit edge source입니다.
 - `source_hash`는 linked task의 현재 bytes SHA-256이며 `source_revision`은 `working-tree` 또는 같은 task blob을 resolve하는 full Git commit입니다. checkpoint가 다른 task generation을 mirror한 채 current로 보이지 않게 둘을 함께 검증합니다.
 - `succeeded`의 evidence와 receipt ref는 저장소 안의 non-empty regular file로 resolve되어야 하며 private/credential 경로나 symlink를 통과할 수 없습니다. receipt는 canonical identity, task/checkpoint, actor/time, statement/scope, evidence refs와 linked-task source revision/hash를 가져야 하며 checkpoint evidence를 명시적으로 연결합니다. 문자열이나 임의 파일만 채운 ref는 evidence barrier가 아닙니다.
-- 실행 가능한 non-terminal state는 iteration/time budget이 남아 있어야 합니다. limit에 도달한 미완료 attempt는 `stopped / BUDGET_EXCEEDED`이고, 마지막 허용 action에서 barrier를 완료한 `succeeded`만 limit과 공존할 수 있습니다.
+- 실행 가능한 non-terminal state는 iteration/time budget이 남아 있어야 합니다. limit에 도달한 미완료 attempt는 `stopped / BUDGET_EXCEEDED`이고, 마지막 허용 action에서 barrier를 완료한 `succeeded`만 limit과 공존할 수 있습니다. 이 강제는 기본 예산 모드 `enforced`에만 적용됩니다.
+- 예산 모드는 `document-harness.yaml`의 `execution_loop.budget_mode`로 정합니다. `enforced`(기본·v1 동작)는 위 규칙을 강제하고 연장에는 사람 지시가 필요합니다. `advisory`는 숫자를 기록하되 한도 도달을 경고로만 보고하며 중단은 orchestrator가 결정합니다. `none`은 orchestrator가 예산과 중단을 소유하며 숫자 필드를 생략할 수 있습니다. checkpoint `budget.mode`가 있으면 profile 값과 같아야 하고 없으면 `enforced`로 해석합니다. `orchestrator.surface_owners.budget: orchestrator`는 `advisory` 또는 `none`과만 함께 쓸 수 있습니다. 예산 모드는 NO_PROGRESS, SAFETY, CONFLICT 중단 규칙을 바꾸지 않습니다.
 - 다음 실행이 goal, constraint, 마지막 valid evidence, 다음 actor/action, resume condition을 복구하지 못하면 checkpoint가 불완전합니다.
 
 ## Multi-Actor Checkpoints

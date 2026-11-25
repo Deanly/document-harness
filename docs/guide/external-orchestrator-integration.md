@@ -92,6 +92,10 @@ document-harness를 여러 AI 작업자를 조율하는 외부 orchestrator 아�
 
 여러 작업자가 한 task를 병렬로 맡으면 task에 `checkpoint_layout: per-assignment`와 `checkpoint_ref: docs/checkpoints/<TASK-ID>/`를 두고 배정마다 `docs/_templates/execution-assignment-checkpoint.md`로 `<assignment-id>.md`를 만듭니다. `orchestrator.checkpoint_layout: per-assignment`이면 `new-doc.sh`가 새 task에 이 layout을 기본으로 씁니다. 배정 ID는 orchestrator의 작업자 배정 ID를 소문자 slug로 쓰고 `actor_role`은 역할 계약 ID와 맞춥니다. task `loop_state`는 집계 결과로 갱신하며 각 배정 checkpoint는 자기 파일만 고칩니다. `next_actor: role:<id>`로 다음 담당 역할을 지정할 수 있습니다.
 
+## Budget Mode
+
+orchestrator가 시간·호출 횟수 강제 종료를 두지 않고 스스로 예산을 관리하면 `execution_loop.budget_mode`를 `advisory` 또는 `none`으로, `orchestrator.surface_owners.budget`을 `orchestrator`로 선언합니다. checkpoint의 `budget.mode`도 같은 값으로 씁니다. `advisory`는 숫자를 남겨 사람이 보게 하되 하네스가 중단을 강제하지 않고, `none`은 숫자 필드를 생략합니다. 기본값 `enforced`는 기존 10회·60분 한도와 사람 지시 연장을 유지합니다. 어느 모드에서도 NO_PROGRESS·SAFETY·CONFLICT 중단과 사람 결재 경계는 그대로입니다.
+
 ## Authority Boundary
 
 - 이 guide는 `docs/governance/policy-to-evidence.md`의 External Orchestrator Approval Ledger 계약을 운영 절차로 풀어 씁니다.

@@ -82,7 +82,7 @@ proposal report, search hit, browser snapshot, chat history는 effective authori
 - 적용되는 policy/directive exact revision은 무엇인가?
 - baseline 또는 reproduce 방법과 가장 싼 관련 검사는 무엇인가?
 - 허용된 변경 surface, forbidden action, risk tier는 무엇인가?
-- iteration/time budget과 stop condition은 무엇인가?
+- 예산 모드(`execution_loop.budget_mode`: `enforced`/`advisory`/`none`), iteration/time budget과 stop condition은 무엇인가?
 - user approval, external result, secret, production access가 필요한가?
 - 영향을 받는 bounded context와 exact model bytes는 무엇이며, AI Domain Expert가 delivery boundary·업무 의미·예상 구현을 감독한 current review가 있는가?
 
@@ -142,7 +142,7 @@ AI가 `done`, `approved`, `passed`라고 쓴 문자열은 receipt나 human autho
 - required policy/guideline/initiative가 missing, stale, unapproved이거나 delivery scope와 충돌함
 - task contract 변경, scope 확대, 비가역 action이 필요함
 - high/critical risk, secret, production, external write가 필요함
-- 동일 실패/no-progress 또는 iteration/time budget 한도 도달
+- 동일 실패/no-progress 또는 `enforced` 예산 모드의 iteration/time budget 한도 도달 (`advisory`·`none`에서는 orchestrator가 예산 중단을 결정)
 - validator나 completion criterion을 약화해야 통과할 수 있음
 - checkpoint만으로 안전하게 재개할 수 없음
 
