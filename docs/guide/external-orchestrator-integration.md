@@ -86,7 +86,7 @@ document-harness를 여러 AI 작업자를 조율하는 외부 orchestrator 아�
 
 ### Dedicated Issuer Role
 
-발급을 한 역할(예: orchestrator의 문서 발급 담당)에 맡기면 사람은 "이 역할이 승인된 추진안·project 아래에서 task/qa 번호를 발급·확정해도 된다"는 상시 승인 하나를 내립니다. 이 상시 승인은 번호 할당과 finalize 실행만 허용하며 initiative 발급, project 신규 발급, 범위·목표 변경, 원격 push 결재를 대신하지 않습니다. 상시 승인은 외부 승인 원장의 결재 ID로 기록하고 문서 발급 담당 역할 계약에 그 범위를 적습니다. 발급 담당은 finalize 결과와 검증 출력을 근거로 남기고, 범위 밖 요청은 사람 결재로 올립니다.
+발급을 한 역할(예: orchestrator의 문서 발급 담당)에 맡기면 사람은 "이 역할이 승인된 추진안·project 아래에서 task/qa 번호를 발급·확정해도 된다"는 상시 승인 하나를 내립니다. 이 상시 승인은 번호 할당과 finalize 실행만 허용하며 initiative 발급, project 신규 발급, 범위·목표 변경, 원격 push 결재를 대신하지 않습니다. 상시 승인은 외부 승인 원장의 결재 ID로 기록하고 문서 발급 담당 역할 계약(`docs/_templates/roles/document-issuer.json`의 `standingApproval`)에 그 범위를 적습니다. 발급 담당은 finalize 결과와 검증 출력을 근거로 남기고, 범위 밖 요청은 사람 결재로 올립니다.
 
 ## Multi-Actor Checkpoints
 
@@ -95,6 +95,10 @@ document-harness를 여러 AI 작업자를 조율하는 외부 orchestrator 아�
 ## Budget Mode
 
 orchestrator가 시간·호출 횟수 강제 종료를 두지 않고 스스로 예산을 관리하면 `execution_loop.budget_mode`를 `advisory` 또는 `none`으로, `orchestrator.surface_owners.budget`을 `orchestrator`로 선언합니다. checkpoint의 `budget.mode`도 같은 값으로 씁니다. `advisory`는 숫자를 남겨 사람이 보게 하되 하네스가 중단을 강제하지 않고, `none`은 숫자 필드를 생략합니다. 기본값 `enforced`는 기존 10회·60분 한도와 사람 지시 연장을 유지합니다. 어느 모드에서도 NO_PROGRESS·SAFETY·CONFLICT 중단과 사람 결재 경계는 그대로입니다.
+
+## Role Contracts
+
+`docs/_templates/roles/`에 하네스 역할 계약(`ai-domain-expert`, `document-issuer`, `closeout-owner`)을 기계 판독 JSON으로 둡니다. 형식은 `docs/schemas/role-contract.schema.json`이고 `validate-harness-foundation.sh`가 `docs/lib/role-contracts.mjs`로 검사합니다. 각 계약은 `authorityRank`, `authorityLane`, `may`/`mayNot`, `requiredReads`, `contextPacket`, `outputs`와 orchestrator 작업자 지침에 바로 붙일 수 있는 `blocks`(title/text)를 가집니다. 권위 순서는 `docs/guide/ddd-domain-design.md`의 Authority Order With An External Orchestrator가 기준입니다. orchestrator별 binding 예시는 `docs/examples/orchestrator-roles/<system>/`에 두며 첫 예시는 `silverstone-agent-lab`입니다.
 
 ## Authority Boundary
 

@@ -15,6 +15,7 @@
 - `T0001-bootstrap-source-ingest.md`: task 예시
 - `invoice-event-ingestion.md`: design 예시
 - `runtime-and-gates-guide.md`: guide 예시
+- `orchestrator-roles/silverstone-agent-lab/`: 하네스 역할 계약을 외부 orchestrator(Silverstone Agent Lab) 작업자 역할 JSON으로 옮긴 binding 예시
 
 ## Reading Order
 

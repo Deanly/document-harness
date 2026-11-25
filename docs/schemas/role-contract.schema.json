@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://document-harness.local/schemas/role-contract.schema.json",
+  "title": "Document Harness Role Contract",
+  "description": "Machine-readable, vendor-neutral contract for a harness role that an external orchestrator can load as worker guidance. authorityRank orders roles (1 = human decision owner); a role never gains authority it does not list.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "roleId", "title", "summary", "authorityRank", "authorityLane", "may", "mayNot", "escalatesTo", "requiredReads", "contextPacket", "outputs", "blocks"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "kind": { "const": "document-harness.role-contract" },
+    "roleId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+    "title": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "authorityRank": { "type": "integer", "minimum": 2, "description": "1 is reserved for the human decision owner and is never assigned to an AI role." },
+    "authorityLane": { "enum": ["semantic", "governance-record", "verification", "coordination", "delivery"] },
+    "may": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "mayNot": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "escalatesTo": { "const": "human-decision-owner" },
+    "requiredReads": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(docs/|AGENTS\\.md$|CLAUDE\\.md$|document-harness\\.yaml$)" } },
+    "contextPacket": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "outputs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "standingApproval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "scope"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "scope": { "type": "string", "minLength": 1 }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Orchestrator-friendly guidance blocks (title/text), compatible with append-style worker instructions.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "text"],
+        "properties": { "title": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1 } }
+      }
+    }
+  }
+}

@@ -732,6 +732,34 @@
       "targetPath": "docs/_templates/execution-assignment-checkpoint.md",
       "profiles": ["core"],
       "artifactType": "template"
+    },
+    {
+      "sourcePath": "docs/_templates/roles/ai-domain-expert.json",
+      "targetPath": "docs/_templates/roles/ai-domain-expert.json",
+      "profiles": ["core"],
+      "artifactType": "template"
+    },
+    {
+      "sourcePath": "docs/_templates/roles/document-issuer.json",
+      "targetPath": "docs/_templates/roles/document-issuer.json",
+      "profiles": ["core"],
+      "artifactType": "template"
+    },
+    {
+      "sourcePath": "docs/_templates/roles/closeout-owner.json",
+      "targetPath": "docs/_templates/roles/closeout-owner.json",
+      "profiles": ["core"],
+      "artifactType": "template"
+    },
+    {
+      "sourcePath": "docs/lib/role-contracts.mjs",
+      "targetPath": "docs/lib/role-contracts.mjs",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/schemas/role-contract.schema.json",
+      "targetPath": "docs/schemas/role-contract.schema.json",
+      "profiles": ["core"]
     }
   ],
   "verification": {
@@ -813,7 +841,12 @@
       "docs/bin/validate-external-approval.sh",
       "docs/guide/external-orchestrator-integration.md",
       "docs/lib/provisional-docs.mjs",
-      "docs/_templates/execution-assignment-checkpoint.md"
+      "docs/_templates/execution-assignment-checkpoint.md",
+      "docs/_templates/roles/ai-domain-expert.json",
+      "docs/_templates/roles/document-issuer.json",
+      "docs/_templates/roles/closeout-owner.json",
+      "docs/lib/role-contracts.mjs",
+      "docs/schemas/role-contract.schema.json"
     ],
     "requiredGateIds": [
       "view-doctor",

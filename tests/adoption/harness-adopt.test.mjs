@@ -110,6 +110,7 @@ test("all lifecycle schemas, release manifest, and adoption templates are valid 
     "initiative-register.schema.json",
     "migration-evidence-pack.schema.json",
     "release-manifest.schema.json",
+    "role-contract.schema.json",
     "rollback-receipt.schema.json",
     "verification-receipt.schema.json",
   ]);

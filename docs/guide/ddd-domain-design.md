@@ -83,6 +83,23 @@ AI Domain Expert는 최고 **의사결정** 권한자가 아니라 사람 바로
 
 AI Domain Expert는 material/strategic 의미를 대신 결정하거나 residual risk를 수용하지 않습니다. 사람이 최종 선택을 하지만, 사람이 판단할 수 있도록 문제를 정의하고 engineering 관점의 권고를 제시하며, 결정 전 delivery를 멈출 권한은 AI Domain Expert에 있습니다. 사용자가 구현 제약을 받아들이더라도 업무 truth 자체가 바뀐 것이 아니라면 domain model을 구현에 맞춰 조용히 낮추지 않고, 만료·위험·해소 조건이 있는 temporary deviation으로 기록합니다.
 
+### Authority Order With An External Orchestrator
+
+외부 orchestrator가 여러 AI 작업자를 조율할 때 권위 순서는 다음과 같습니다. 숫자가 작을수록 상위이며 역할 계약(`docs/_templates/roles/*.json`)의 `authorityRank`와 같습니다.
+
+| 순위 | 주체 | 권위 영역(lane) | 할 수 있는 것 | 할 수 없는 것 |
+| --- | --- | --- | --- | --- |
+| 1 | 사람 결정권자(직접 또는 orchestrator 승인 원장) | 최종 결정 | material/strategic 의미, 위험 수용, 정책·지침·추진안 승인, 범위 변경 | — |
+| 2 | AI Domain Expert (`ai-domain-expert`) | semantic | 업무 의미 감독, 모델·구현 대조, 성공·closeout·release 차단, 위임 범위 안 routine 모델 변경 | 중요한 의미 결정, 위험 수용, 위임 범위 확대, 작업 배정·일정 변경 |
+| 3 | Closeout 담당 (`closeout-owner`) | verification | 목표별 근거·검증기 확인, 근거 부족 시 closeout 거부 | 목표 축소, 의미 차단 해제, 검증 약화 |
+| 3 | Orchestrator 조율 역할(PM 등) | coordination | 작업 배정, 일정·마일스톤, orchestrator 소유 surface(진행 상태·WBS·결정 로그·현재 현황·예산) 관리, 사람 결재 요청 | 의미 차단 해제, 위험 수용, 모델 약화, 거버넌스 승인, 하네스 근거 대체 |
+| 4 | 문서 발급 담당 (`document-issuer`) | governance-record | 상시 승인 범위 안의 task/QA 번호 발급·확정 | 추진안·새 project 발급, 범위 변경, 원격 반영 결재 |
+| 5 | delivery 역할(planner·architect·developer·QA 등) | delivery | 승인된 계약 안의 구현과 검증 | 위 모든 상위 권한 |
+
+- lane이 다르면 서로의 결정을 대신하지 않습니다. PM은 AI Domain Expert에게 일정상 이유로 차단 해제를 요구할 수 없고, AI Domain Expert는 PM 대신 작업을 재배정하지 않습니다.
+- 둘의 판단이 충돌하면 AI Domain Expert의 차단은 유지되고 PM이 사람 결재로 올립니다. 결재 결과는 `externalAuthority`가 붙은 영수증으로 저장소에 남깁니다.
+- orchestrator의 공통 지침이 추가 승인 조건을 만들지 않더라도, 하네스의 사람 결정 경계(의미·위험·거버넌스·범위)는 하네스 안에서 계속 유효합니다. 이 경계는 결재 원장 확인으로 충족하며 별도 수동 절차를 요구하지 않습니다.
+
 ### Persistent Supervision Contract
 
 AI Domain Expert가 “계속 살아 있다”는 것은 장기 실행 daemon을 뜻하지 않습니다. repository source에서 이전 판정과 open conflict를 복구하고 다음 네 경계에서 의무적으로 재호출되는 durable role을 뜻합니다.
@@ -233,6 +250,7 @@ presentation receipt가 current document bytes와 일치해야 합니다. `revie
 
 ## Change Log
 
+- 2026-11-26: 외부 orchestrator 아래의 권위 순서(사람 > AI Domain Expert > closeout·조율 역할 > 문서 발급 > delivery)와 기계 판독 역할 계약을 추가했다.
 - 2026-07-29: DDD-only design surface, expert approval, role loading, traceability와 migration 계약을 추가했다.
 - 2026-07-30: 사람용 제목·요약, presentation review receipt, 세 상태 분리와 Board 차단 계약을 추가했다.
 - 2026-07-31: AI Domain Expert의 위임 권위, 최소 충분 모델링 수준 선택과 Board domain review package 계약을 추가했다.

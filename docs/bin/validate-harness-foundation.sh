@@ -409,5 +409,7 @@ require_contains "$DOCS_README" './docs/bin/new-doc.sh task <slug> <project-id>'
 "$DOMAIN_LINEAGE_VALIDATOR" --all
 "$DOMAIN_SUPERVISION_VALIDATOR" --all
 "$EXECUTION_VALIDATOR" --all
+require_contains "$DOMAIN_DESIGN_GUIDE" '### Authority Order With An External Orchestrator'
+node "$ROOT_DIR/lib/role-contracts.mjs" --root "$(dirname "$ROOT_DIR")"
 
 echo "Validated harness foundation."
