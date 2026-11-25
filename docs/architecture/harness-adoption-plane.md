@@ -5,7 +5,7 @@ status: current
 domain: harness-adoption
 owner:
 created: 2026-07-15
-updated: 2026-07-17
+updated: 2026-11-26
 retrieval_class:
   - domain-current
 context:
@@ -214,8 +214,7 @@ human-owned envelope 예시:
 ```yaml
 view:
   enabled: true
-  bind_host: 127.0.0.1
-  port_mode: auto
+  delivery: standalone-html
   presentation:
     profile: single-repository-top-tabs-v3
     display_name: Board
@@ -239,20 +238,17 @@ view:
     approval: false
 ```
 
-`port_mode: auto`는 AI가 exact port를 재질문하지 않고 `127.0.0.1:0`에 bind해 OS가 선택하도록 위임합니다.
+`delivery: standalone-html`은 Board를 `human-view export`가 만드는 단일 `board.html`로 전달한다는 뜻입니다. 서버·포트·네트워크를 사용하지 않으며 `export --json`은 같은 스냅샷을 `snapshot.json`으로 함께 씁니다.
 
-- port scan 후 bind하지 않습니다.
-- fixed port collision은 fail하고 foreign process를 kill하지 않습니다.
-- actual bound port와 repo identity를 untracked runtime receipt에 atomic publish합니다.
-- stop은 repo fingerprint, instance, PID/start identity와 live health가 일치할 때만 허용합니다.
-- remote bind, privileged port, browser external exposure는 separate human decision입니다.
+- 예전 버전이 띄운 서버가 남아 있으면 `stop`은 repo fingerprint, instance, PID/start identity와 live health가 일치할 때만 종료하고 foreign process는 절대 종료하지 않습니다.
+- Board를 원격에 노출하거나 공유 서버로 띄우는 것은 별도 사람 결정입니다.
 - static repository identity는 runtime이 시작된 target repository에서만 계산하며 selector나 workspace switcher를 제공하지 않습니다.
 - page shell은 left sidebar 없이 `overview`, `domain`, `policies`, `guidelines`, `initiatives`, `review`, `execution`, `evidence`의 exact eight horizontal tab keys를 사용합니다. 사용자 label은 `presentation.tabLabels`에서 읽고 기본값은 `Overview`, `Domain`, `Policies`, `Guidelines`, `Initiatives`, `Review`, `Execution`, `Evidence`입니다.
 - 정책과 지침은 서로 연결되지만 독립된 first-class tab입니다. 정책 detail은 관련 지침을, 지침 detail은 관련 정책을 보여주고 각 tab의 search/filter/pagination/expanded state를 따로 유지합니다.
-- 모든 tab은 같은 snapshot/read fence를 공유하고 polling/manual refresh 뒤 active tab, tab별 filter/search/pagination과 expanded item을 유지합니다.
+- 모든 tab은 같은 snapshot/read fence를 공유하고, 재생성한 Board를 다시 열어도 같은 브라우저에서는 active tab, tab별 filter/search/pagination과 expanded item을 복원합니다.
 - UI asset은 same-origin local file로 제공하며 external CDN, remote font와 third-party runtime fetch를 사용하지 않습니다.
 
-`view` profile은 `runtime/document-harness-view/`의 versioned, harness-managed reference distribution과 repository-specific generated `config.json`을 함께 설치합니다. adopter가 HTML/CSS/interaction을 매번 다시 생성하지 않습니다. reference runtime은 Node built-in module만 사용하고 persistent DB 없이 `.document-harness/runtime/view/`에 rebuildable runtime-local state를 둡니다. controller는 `doctor|refresh|start|status|url|stop|test`, exact loopback auto-port, lease/health identity safe-stop과 ETag polling을 제공합니다.
+`view` profile은 `runtime/document-harness-view/`의 versioned, harness-managed reference distribution과 repository-specific generated `config.json`을 함께 설치합니다. adopter가 HTML/CSS/interaction을 매번 다시 생성하지 않습니다. reference runtime은 Node built-in module만 사용하고 persistent DB 없이 `.document-harness/runtime/view/`에 rebuildable runtime-local state를 둡니다. controller는 `doctor|export|snapshot|refresh|status|stop|test`를 제공하며 `start`·`foreground`는 export의 호환 별칭입니다. `stop`은 lease/health identity가 일치하는 예전 서버만 종료합니다.
 
 View runtime upgrade가 새 필수 config field를 도입하면 known-safe legacy shape에 한해서 누락 field만 additive migration하고, 기존 project identity·probe·quality command·extension 값은 보존합니다. 이 mutation은 preimage-fenced rollback 대상이며, config JSON 또는 legacy shape를 안전하게 판정할 수 없으면 runtime만 먼저 교체하지 않고 plan을 `CONFLICT`로 중단합니다.
 
@@ -366,7 +362,7 @@ bootstrap session에서 skill을 새로 추가한 경우 현재 agent는 file을
 - file ownership과 installed baseline hash 없이 same-name file을 자동 update하지 않습니다.
 - plan is default, apply requires exact fence, and repeat apply is idempotent.
 - governance extraction은 high-confidence candidate도 human approval로 승격하지 않습니다.
-- repo-local View는 independent loopback process와 OS-assigned port를 기본으로 합니다.
+- repo-local Board는 서버 없이 단일 HTML로 전달하며(`delivery: standalone-html`) foreign process를 종료하지 않습니다.
 - repo-local View presentation은 `single-repository-top-tabs-v3`로 고정하고 repository selector와 left sidebar를 두지 않습니다.
 - 사용자용 View 이름은 `presentation.displayName`이며 기본값은 `Board`입니다. 기술 command/path의 `human-view` 호환성을 유지합니다.
 - application deploy와 harness migration은 별도 failure/rollback boundary입니다.
@@ -397,6 +393,7 @@ bootstrap session에서 skill을 새로 추가한 경우 현재 agent는 file을
 
 ## Change Log
 
+- 2026-11-26: profile의 `bind_host`/`port_mode`를 `delivery: standalone-html`로 바꾸고 서버 전달 규칙을 제거했다.
 - 2026-07-15: initialize/migrate/upgrade 분리, ownership-aware plan/apply, governance extraction, repo-local View auto-port와 continuous quality handoff 계약을 생성했다.
 - 2026-07-16: repository-local `operate-document-harness` canonical skill, thin Claude adapter, bootstrap reload와 no-global-install contract를 추가했다.
 - 2026-07-16: adopted repository별 static identity, exact five top tabs, single snapshot fence와 refresh-stable local asset profile을 추가했다.

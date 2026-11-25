@@ -4,7 +4,7 @@ title: execution-loop-operations
 status: current
 owner:
 created: 2026-07-15
-updated: 2026-08-19
+updated: 2026-11-26
 related_project: []
 related_task: []
 related_design:
@@ -22,7 +22,7 @@ tags:
 - Type: guide
 - Status: current
 - Created: 2026-07-15
-- Updated: 2026-07-17
+- Updated: 2026-11-26
 - Related Design: docs/architecture/execution-loop-plane.md; docs/governance/policy-to-evidence.md
 
 ## Purpose
@@ -243,6 +243,7 @@ task contract 변경, scope 확대, 비가역 작업, production/secret 접근, 
 
 ## Change Log
 
+- 2026-11-26: 예산 모드(enforced/advisory/none)에 따른 BUDGET_EXCEEDED 적용 범위를 명시했다.
 - 2026-08-19: 기존 결정 재사용, material-delta 기반 승인, 사람용 결정 패키지와 국소 차단 원칙을 추가했다.
 - 2026-07-15: opt-in execution loop, checkpoint, directive, attention, receipt, stop/resume 운영 계약 추가.
 - 2026-07-17: View execution projection을 별도 JSON mirror가 아닌 canonical `docs/checkpoints/*.md`와 deterministic selection에 연결했다.

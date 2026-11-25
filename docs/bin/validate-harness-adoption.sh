@@ -158,7 +158,7 @@ for value in "displayName" "locale" "tabLabels" "overview" "domain" "policies" "
   require_contains "$HUMAN_VIEW_GUIDE" "$value"
 done
 
-for value in "harness-managed" "project-owned" "generated" "runtime-local" "127.0.0.1:0" "foreign process"; do
+for value in "harness-managed" "project-owned" "generated" "runtime-local" "delivery: standalone-html" "foreign process"; do
   require_contains "$DESIGN" "$value"
 done
 
@@ -168,8 +168,7 @@ for value in \
   "canonical_path: .agents/skills/operate-document-harness/SKILL.md" \
   "claude_adapter_path: .claude/skills/operate-document-harness/SKILL.md" \
   "global_install: false" \
-  "bind_host: 127.0.0.1" \
-  "port_mode: auto" \
+  "delivery: standalone-html" \
   "profile: single-repository-top-tabs-v3" \
   "repository_identity: static" \
   "repository_selector: false" \

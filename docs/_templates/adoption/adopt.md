@@ -25,7 +25,7 @@ Execution method: follow `docs/guide/superpowers-integration.md` (configurable m
 
 ### Board HTML delivery — current contract
 
-로컬 서버 방식은 폐기합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행합니다. 출력된 절대 경로의 `board.html`을 링크로 전달하고 브라우저에서 직접 엽니다. CSS·스크립트·검증된 스냅샷을 포함한 한 파일이며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 브라우저에서 다시 읽어야 합니다. 실패 시 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. 이 계약은 아래 및 이전 문서의 서버 시작·포트·SSE·폴링 규칙보다 우선합니다. Board open/start/refresh 요청은 모두 export로 처리하고 서버를 실행하지 않습니다. 기존 서버 종료에는 신원을 확인하는 `human-view stop`만 사용합니다.
+Board는 단일 HTML 파일로 전달합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행하고, 출력된 절대 경로의 `board.html`을 링크로 전달해 브라우저에서 직접 엽니다. 이 파일은 CSS·스크립트·검증된 스냅샷을 포함하며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 다시 열어야 하며, 생성에 실패하면 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. Board 열기·새로고침 요청은 export로 처리합니다. 예전 버전이 띄운 서버가 남아 있으면 신원을 확인하는 `human-view stop`으로만 종료합니다.
 
 이 문서는 현재 repository에 설치된 document-harness를 initialize, migrate, upgrade, verify 또는 rollback하는 repository-local entrypoint입니다. 기존 project-owned bytes와 dirty tracked/untracked work를 보존합니다.
 
@@ -65,7 +65,7 @@ plan output은 target 밖의 이미 존재하는 directory에 둡니다.
 - 승인·효력 상태인 정책·지침의 `effectiveRef` 또는 `sourceRefs[].path` bytes를 release upgrade가 바꾸려 하면 `APPROVED_GOVERNANCE_SOURCE_MUTATION`으로 중단하고 새 인간 결정을 요구합니다. bytes가 같은 mode-only repair와 project-owned governance catalog 보존은 허용합니다.
 - mature repository는 policy/guideline extraction 뒤 source-backed unapproved `INIT-*` candidate 또는 `ATTN-INITIATIVE-EXTRACTION` + `GAP-INITIATIVE-EXTRACTION`을 반드시 남깁니다.
 - `.env`, credential, private source와 개인 절대경로를 governance/View artifact에 넣지 않습니다.
-- View는 exact loopback과 OS-assigned port만 사용하고 foreign process를 종료하지 않습니다.
+- Board는 `human-view export`로 만드는 단일 HTML이며 서버·포트를 열지 않고 foreign process를 종료하지 않습니다.
 
 ## Locale-Configured Human Projection
 

@@ -25,16 +25,16 @@ Runtime-local state is written only below `.document-harness/runtime/view/` by d
 
 ```bash
 ./runtime/document-harness-view/bin/human-view doctor
-./runtime/document-harness-view/bin/human-view refresh
+./runtime/document-harness-view/bin/human-view export
+./runtime/document-harness-view/bin/human-view export --json
 ./runtime/document-harness-view/bin/human-view snapshot
-./runtime/document-harness-view/bin/human-view start
+./runtime/document-harness-view/bin/human-view refresh
 ./runtime/document-harness-view/bin/human-view status
-./runtime/document-harness-view/bin/human-view url
 ./runtime/document-harness-view/bin/human-view stop
 ./runtime/document-harness-view/bin/human-view test
 ```
 
-`start` binds exactly `127.0.0.1` and asks the OS for an available port. `stop` sends `SIGTERM` only when the lease, repository fingerprint, instance identity, live health response, OS process start marker, exact server command, and one-time start token agree. It never kills a foreign process to reclaim a port. Loopback probes do not follow redirects and discard responses over 64 KiB before persistence.
+`export` writes `board.html` atomically and prints its absolute path; `start` and `foreground` are export aliases and do not start a server. `server.mjs` remains only so `stop` can safely end a server left by an older release and so its regression tests keep running. `stop` sends `SIGTERM` only when the lease, repository fingerprint, instance identity, live health response, OS process start marker, exact server command, and one-time start token agree. It never kills a foreign process to reclaim a port. Loopback probes do not follow redirects and discard responses over 64 KiB before persistence.
 
 ## Project-specific config
 
@@ -45,7 +45,7 @@ Only these values vary by repository:
 - allowlisted credential-free loopback HTTP probes
 - declared fast/full/continuous quality commands
 
-The execution checkpoint root (`docs/checkpoints/`), runtime state/probe paths, polling/reconciliation intervals, loopback bind, and OS-assigned port policy are versioned distribution constants. The projector derives candidates only from loop-enabled `docs/tasks/T*.md` `checkpoint_ref` values, requires task ID/revision/lifecycle/loop mirrors, linked-task source hash/revision, budget semantics, and checkpoint execution barriers to agree, and ignores orphan checkpoint files. A `succeeded` checkpoint additionally requires each evidence and receipt ref to resolve to a safe non-empty repository regular file. Each receipt must carry canonical identity/task/checkpoint/actor/time/scope/statement fields, bind the linked-task source revision/hash, and link the checkpoint evidence; all task/checkpoint/support bytes are rechecked before publication. It rejects symlinks or malformed frontmatter. Selection prioritizes active/blocked non-succeeded work, then active closeout, draft work, and historical terminal tasks; each group is ordered by `recorded_at`, `attempt_seq`, `checkpoint_seq` descending and path ascending. A missing checkpoint is shown to the user as `구성되지 않음`; a project cannot redirect these internal paths through config.
+The execution checkpoint root (`docs/checkpoints/`), runtime state/probe paths, and the retired server's bind/port constants are versioned distribution constants. The projector derives candidates only from loop-enabled `docs/tasks/T*.md` `checkpoint_ref` values, requires task ID/revision/lifecycle/loop mirrors, linked-task source hash/revision, budget semantics, and checkpoint execution barriers to agree, and ignores orphan checkpoint files. A `succeeded` checkpoint additionally requires each evidence and receipt ref to resolve to a safe non-empty repository regular file. Each receipt must carry canonical identity/task/checkpoint/actor/time/scope/statement fields, bind the linked-task source revision/hash, and link the checkpoint evidence; all task/checkpoint/support bytes are rechecked before publication. It rejects symlinks or malformed frontmatter. Selection prioritizes active/blocked non-succeeded work, then active closeout, draft work, and historical terminal tasks; each group is ordered by `recorded_at`, `attempt_seq`, `checkpoint_seq` descending and path ascending. A missing checkpoint is shown to the user as `구성되지 않음`; a project cannot redirect these internal paths through config.
 
 An item is projected as `approved` or `effective` only when every source ref has a complete repository revision/hash/line fence, all current bytes still match, and safe in-repository regular files provide both the effective ref and a matching human decision receipt. The receipt must bind the candidate ID, human actor, decision time, repository revision, every source hash, the exact effective ref, and its `effectiveSha256`; the current effective artifact bytes must still match that digest. Missing, private, symlinked, stale, or mismatched evidence fails closed.
 

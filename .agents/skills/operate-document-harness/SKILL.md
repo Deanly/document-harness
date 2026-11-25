@@ -40,7 +40,7 @@ For delivery work, read `docs/guide/superpowers-integration.md` and follow its *
 11. For execution, keep lifecycle `status` separate from `loop_state`; update the current checkpoint after meaningful actions, evidence, attention, and stop/resume transitions.
 12. Never self-grant or widen domain authority. Never self-approve policy, standards, guidelines, initiatives, strategic/material domain meaning, human-facing presentation as human-reviewed, exceptions, migration conflicts, risk acceptance, organizational ownership, or weakened quality gates. A valid delegated-AI domain receipt is an exercise of bounded authority, not self-approval.
 13. Run the repository's fast/full/continuous gates at their defined boundaries and record exact evidence. Treat unavailable checks as blocked or not-run, never passed.
-14. Refresh sanitized View inputs after meaningful state changes and wait for a newer snapshot sequence. Use exact loopback and an OS-assigned port by default; never kill a foreign process to obtain a port.
+14. Regenerate the Board with `human-view export` after meaningful state changes and before handoff. Never start a server for delivery, expose the Board remotely, or kill a foreign process.
 15. Stop and request attention when a required human decision, authority, secret, destructive action, remote exposure, stale fence, unresolved conflict, or recovery guarantee is missing.
 16. Reuse fresh in-scope goals, directives, decisions, and approvals. Let the agent decide routine, reversible, low-risk implementation details that preserve the approved goal, acceptance, domain meaning, policy, and non-waivable boundaries. Ask for new approval only when a material delta or human-only authority/risk boundary exists; explain the goal, work so far, reason, changed point, options/impact, and approval/non-approval effects in the configured user-facing locale before technical fence metadata. Never require an opaque token or exact phrase as the substance of approval. Block only the minimum dependent action, and continue other work only with dependency and authority evidence.
 
@@ -58,17 +58,17 @@ Read `docs/guide/governance-authoring-assistance.md` completely before turning a
 
 ## Operate Board
 
-### Board HTML delivery — current contract
+### Board HTML delivery
 
-로컬 서버 방식은 폐기합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행합니다. 출력된 절대 경로의 `board.html`을 링크로 전달하고 브라우저에서 직접 엽니다. CSS·스크립트·검증된 스냅샷을 포함한 한 파일이며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 브라우저에서 다시 읽어야 합니다. 실패 시 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. 이 계약은 아래 및 이전 문서의 서버 시작·포트·SSE·폴링 규칙보다 우선합니다. Board open/start/refresh 요청은 모두 export로 처리하고 서버를 실행하지 않습니다. 기존 서버 종료에는 신원을 확인하는 `human-view stop`만 사용합니다.
+Board는 단일 HTML 파일로 전달합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행하고, 출력된 절대 경로의 `board.html`을 링크로 전달해 브라우저에서 직접 엽니다. 이 파일은 CSS·스크립트·검증된 스냅샷을 포함하며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 다시 열어야 하며, 생성에 실패하면 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. Board 열기·새로고침 요청은 export로 처리합니다. 예전 버전이 띄운 서버가 남아 있으면 신원을 확인하는 `human-view stop`으로만 종료합니다.
 
 Treat the configured `presentation.displayName` (default `Board`) as the user-facing name and keep `human-view` as the technical command. Apply these phrases only to the current repository:
 
 | User phrase | Action |
 | --- | --- |
-| `View start`, `View open` | run `./runtime/document-harness-view/bin/human-view start`, then `url`, and return the local address |
+| `View start`, `View open`, `Board open` | run `./runtime/document-harness-view/bin/human-view export` and return the printed absolute `board.html` path |
 | `View status` | run `./runtime/document-harness-view/bin/human-view status` |
-| `View refresh` | run `./runtime/document-harness-view/bin/human-view refresh`, then confirm a newer snapshot sequence |
+| `View refresh` | optionally run `human-view refresh` for probes, then `human-view export` again and return the new path |
 | `View stop` | run `./runtime/document-harness-view/bin/human-view stop` |
 
 Keep `<displayName> / <repository>` visible as the fixed top-left identity. Expect configured `tabLabels` in the canonical key order `overview`, `domain`, `policies`, `guidelines`, `initiatives`, `review`, `execution`, `evidence`. The Domain tab first shows open AI Domain Expert supervision: problem, model expectation, implementation reality, business/engineering impact, options, AI recommendation/confidence, and exact human decision. It then projects the chosen minimum-sufficient model, validation/freshness, and evidence. It does not dump every entity or technical ID onto the first screen and does not grant model authority. Treat domain, policy, guideline, and initiative as independent first-class surfaces. Initiative directly links policy WHY and selected guideline HOW, while projects own `related_initiative` and the View reverse-indexes their status/path without inventing progress.
@@ -77,7 +77,7 @@ Board operation must not create or modify `docs/design/`. Starting, inspecting, 
 
 Normal Board cards use only verified human-facing presentation fields. A missing or invalid presentation remains available through review attention and exact source evidence, but technical IDs or Markdown section fallbacks must not become the visible title or summary.
 
-Do not interpret these phrases as authority to choose another repository, bind remotely, claim a fixed port, kill a foreign process, mutate governance or domain truth, approve a candidate, or execute project work.
+Do not interpret these phrases as authority to choose another repository, start or expose a server, kill a foreign process, mutate governance or domain truth, approve a candidate, or execute project work.
 
 The exact phrases `View start` and `View screen` route to the View. Phrases such as `target board`, hardware board selection, or board-porting context continue to mean a physical/target board and must not start the View.
 

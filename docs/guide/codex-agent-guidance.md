@@ -4,7 +4,7 @@ title: codex-agent-guidance
 status: current
 owner:
 created: 2026-05-09
-updated: 2026-08-19
+updated: 2026-11-26
 related_project: []
 related_task: []
 related_design:
@@ -27,7 +27,7 @@ tags:
 
 - Type: guide
 - Created: 2026-05-09
-- Updated: 2026-07-17
+- Updated: 2026-11-26
 - Related Project:
 - Related Task:
 - Related Design: docs/architecture/control-plane.md; docs/architecture/retrieval-plane.md
@@ -128,7 +128,7 @@ The skill is an intent router:
 - DDD model discovery, authoring, review, or change -> `docs/guide/ddd-domain-design.md` plus the landscape, context map, and affected context set
 - `Board` / Human Control View operation -> `docs/guide/human-control-view.md`
 
-“View start” 또는 “View open”는 현재 repository에서 `human-view start` 후 `human-view url`을 수행하라는 뜻입니다. `View status`, `View refresh`, `View stop`는 각각 `status`, `refresh`, `stop`으로 route합니다. 이 별칭은 remote bind, 다른 repository 선택 또는 foreign process 종료 권한을 만들지 않습니다.
+“View start”, “View open”, “Board open”은 현재 repository에서 `human-view export`를 실행하고 출력된 `board.html` 경로를 안내하라는 뜻입니다. `View refresh`는 재생성(`export`)이고 `View status`, `View stop`은 예전 서버 lease 확인·안전 종료용입니다. 이 별칭은 서버 실행, 원격 노출, 다른 repository 선택 또는 foreign process 종료 권한을 만들지 않습니다.
 
 It does not own policy, approval, migration decisions, quality verdicts, execution truth, or View truth. `AGENTS.md`, human-owned governance sources, effective designs, source files, checkpoints, receipts and deterministic validators keep those responsibilities.
 
@@ -180,6 +180,7 @@ Codex can run multiple threads, but two concurrent tasks should not modify the s
 
 ## Change Log
 
+- 2026-11-26: 진입 지침 크기 상한, method provider 짧은 참조와 export 기반 Board 별칭을 반영했다.
 - 2026-08-19: Codex decision economy, bounded implementation discretion, human-readable approval requests와 최소 범위 차단을 root guidance contract에 추가했다.
 - 2026-05-09: Codex-facing AGENTS.md, prompt shape, and readiness validator contract added.
 - 2026-06-14: Numbered `project`/`task` issuance rule added for main-based draft commits.

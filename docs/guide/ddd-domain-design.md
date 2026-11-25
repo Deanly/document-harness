@@ -4,7 +4,7 @@ title: ddd-domain-design
 status: current
 owner: document-harness
 created: 2026-07-29
-updated: 2026-08-01
+updated: 2026-11-26
 related_project: []
 related_task: []
 related_design:

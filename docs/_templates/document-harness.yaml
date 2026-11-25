@@ -18,8 +18,8 @@ agent_skill:
   global_install: false
 view:
   enabled: true
-  bind_host: 127.0.0.1
-  port_mode: auto
+  # The Board is delivered as one standalone HTML file (human-view export).
+  delivery: standalone-html
   presentation:
     profile: single-repository-top-tabs-v3
     display_name: Board

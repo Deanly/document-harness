@@ -197,6 +197,8 @@ gates.push(commandGate("document-retrieval", "./docs/bin/validate-doc-retrieval.
 gates.push(commandGate("execution-loop", "./docs/bin/validate-execution-loop.sh", ["--all"]));
 gates.push(commandGate("closeout", "./docs/bin/validate-closeout.sh", ["--all"]));
 gates.push(commandGate("external-approval", "./docs/bin/validate-external-approval.sh", ["--all"]));
+gates.push(commandGate("doc-metadata", "./docs/bin/validate-doc-metadata.sh", ["--all"]));
+gates.push(commandGate("document-bridge", "./docs/bin/validate-document-bridge.sh", ["--all"]));
 gates.push(commandGate("git-diff-check", "git", ["diff", "--check"]));
 
 const failed = gates.filter(({ result }) => result !== "passed");

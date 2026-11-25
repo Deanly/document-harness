@@ -5,7 +5,7 @@ status: current
 domain: human-view
 owner: Codex
 created: 2026-07-15
-updated: 2026-08-01
+updated: 2026-11-26
 retrieval_class:
   - domain-current
 context:
@@ -39,7 +39,7 @@ tags:
 - Domain: human-view
 - Owner: Codex
 - Created: 2026-07-15
-- Updated: 2026-08-01
+- Updated: 2026-11-26
 - Referenced By:
   - `docs/guide/human-control-view.md`
 - Related Design: `docs/architecture/execution-loop-plane.md`; `docs/governance/policy-to-evidence.md`
@@ -48,7 +48,7 @@ tags:
 
 ### Board HTML delivery — current contract
 
-로컬 서버 방식은 폐기합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행합니다. 출력된 절대 경로의 `board.html`을 링크로 전달하고 브라우저에서 직접 엽니다. CSS·스크립트·검증된 스냅샷을 포함한 한 파일이며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 브라우저에서 다시 읽어야 합니다. 실패 시 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. 이 계약은 아래 및 이전 문서의 서버 시작·포트·SSE·폴링 규칙보다 우선합니다. Board open/start/refresh 요청은 모두 export로 처리하고 서버를 실행하지 않습니다. 기존 서버 종료에는 신원을 확인하는 `human-view stop`만 사용합니다.
+Board는 단일 HTML 파일로 전달합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행하고, 출력된 절대 경로의 `board.html`을 링크로 전달해 브라우저에서 직접 엽니다. 이 파일은 CSS·스크립트·검증된 스냅샷을 포함하며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 다시 열어야 하며, 생성에 실패하면 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. Board 열기·새로고침 요청은 export로 처리합니다. 예전 버전이 띄운 서버가 남아 있으면 신원을 확인하는 `human-view stop`으로만 종료합니다.
 
 이 문서는 Markdown/Git에 기록된 governance, project, task, checkpoint, attention, trace와 evidence를 사용자가 빠르게 이해하도록 만드는 local read-only view의 vendor-neutral 계약을 고정합니다.
 
@@ -59,7 +59,7 @@ view는 실행 state machine이나 approval authority를 소유하지 않습니�
 - `docs/architecture/control-plane.md`가 whole-system goal과 active surface를 소유합니다.
 - `docs/governance/policy-to-evidence.md`가 human policy, proposal, effective standard와 approval authority를 소유합니다.
 - `docs/architecture/execution-loop-plane.md`가 loop state, checkpoint, attention, receipt, stop/resume를 소유합니다.
-- 이 설계는 source를 어떻게 읽고 atomic snapshot, API, SSE/polling, freshness, security와 user-facing projection으로 제공할지를 소유합니다.
+- 이 설계는 source를 어떻게 읽고 atomic snapshot, standalone HTML·snapshot JSON export, freshness, security와 user-facing projection으로 제공할지를 소유합니다.
 - `docs/guide/human-control-view.md`는 이 계약을 사람이 운영하는 화면 구조와 playbook으로 번역합니다.
 
 ## Authority Boundary
@@ -78,13 +78,14 @@ Markdown / Git authority
                      immutable snapshot
                        │             │
                        ▼             ▼
-                    GET API     SSE notification
+                 board.html     snapshot.json
+                 (export)       (export --json)
                        └──────┬──────┘
                               ▼
-                    read-only local UI
+                  read-only standalone UI
 ```
 
-- browser state, API response, cache, event buffer, search result는 derived projection입니다.
+- browser state, exported snapshot, cache, search result는 derived projection입니다.
 - view는 source의 goal, lifecycle status, loop state, decision, approval, evidence를 만들거나 수정하지 않습니다.
 - 사용자의 답변이나 승인은 durable source/receipt에 반영되기 전까지 완료된 업무 결정이 아닙니다.
 - source write가 필요하면 별도 approval broker/executor가 current source fence를 검증하고, view는 그 결과를 다시 읽습니다.
@@ -93,12 +94,12 @@ Markdown / Git authority
 
 - cache를 삭제해도 registered source만으로 logical snapshot을 재구성할 수 있습니다.
 - 하나의 response는 하나의 read fence와 snapshot generation만 포함합니다.
-- watcher event 또는 SSE 연결은 freshness proof가 아닙니다.
+- 파일을 연 시각이나 브라우저 새로고침은 freshness proof가 아닙니다. snapshot의 `generatedAt`과 source fence가 기준입니다.
 - parse/read 실패를 source delete로 해석하지 않고 이전 valid record를 `lastKnown` 참고값으로 유지합니다. 다만 현재 approval/enforcement/evidence/execution 상태는 `unverified`로 낮추고 현재 승인·검토 count를 0으로 다시 계산해, 이전 녹색 상태를 현재 truth처럼 표시하지 않습니다.
 - explicit source ref가 없는 trace edge는 `candidate`이며 authority로 표시하지 않습니다.
 - lifecycle `status`와 execution `loop_state`를 함께 보여주되 합치지 않습니다.
 - `succeeded`를 `done`으로, `awaiting_user`를 lifecycle `blocked`로 바꾸어 표시하지 않습니다.
-- v1 view는 loopback-only, read-only이며 shell, Git write, MCP, deployment, external write capability가 없습니다.
+- Board는 서버 없는 read-only 단일 HTML이며 shell, Git write, MCP, deployment, external write capability가 없습니다.
 - stale, degraded, unknown source에서는 approval 가능한 것처럼 표시하지 않습니다.
 
 ## Single-Repository Presentation Contract
@@ -162,7 +163,7 @@ reference profile의 기본 표시 언어는 configured `presentation.locale`입
 
 ## Interaction Stability Contract
 
-polling, SSE notification, manual refresh와 snapshot resync는 source state를 갱신하지만 사용자의 reading context를 임의로 초기화하지 않습니다.
+재생성한 Board를 다시 열어 source state가 갱신되더라도 같은 브라우저에서는 사용자의 reading context(tab, filter, search, expansion)를 임의로 초기화하지 않습니다.
 
 - `activeTab`, 정책/지침을 포함한 tab별 filter, `searchQuery`, expanded row/card identity와 pagination position은 browser-local interaction state로 보존합니다.
 - 새 snapshot에 같은 stable item ID가 있으면 expansion과 focus를 유지합니다.
@@ -213,72 +214,19 @@ unresolvable captured base와 catalog digest/effective bytes에 묶이지 않은
 
 ## Snapshot API Contract
 
-versioned reference View v1의 read API:
+Board의 기계 판독 인터페이스는 HTTP API가 아니라 snapshot 파일입니다. `human-view export`는 하나의 source read fence에서 만든 immutable snapshot을 `board.html`에 포함하고, `human-view export --json`은 같은 snapshot을 `snapshot.json`으로 함께 쓰며 경로·SHA-256·생성 시각을 출력합니다. `human-view snapshot`은 파일을 쓰지 않고 같은 snapshot JSON을 stdout으로 출력합니다.
 
-```text
-GET /api/v1/capabilities
-GET /api/v1/snapshot
-GET /healthz
-GET /readyz
-```
+- snapshot은 `runtimeVersion`, `generatedAt`, source fence, freshness state(`fresh`, `updating`, `direct`, `degraded`, `unknown`), tab별 projection, attention과 `capabilities`(read only; write/execution/approval false)를 포함합니다.
+- snapshot은 투영일 뿐 authority가 아닙니다. 소비자는 결정 전에 source 문서와 receipt를 직접 확인합니다.
+- Board와 snapshot은 쓰기 동작을 제공하지 않습니다. 예전 서버 runtime이 남아 있는 동안에도 쓰기 요청은 `405 Method Not Allowed`로 거부합니다.
 
-root HTML/CSS/JavaScript도 same-origin GET/HEAD로 제공합니다. arbitrary filesystem path 또는 resource ID를 받는 endpoint는 제공하지 않습니다. governance policies/guidelines/attention, optional execution checkpoint, runtime probe와 fence data는 `/api/v1/snapshot`의 같은 immutable generation 안에서 반환하며 `근거` tab은 그 source refs에서 계산합니다.
+## Retired Server Transport
 
-모든 snapshot response는 최소한 다음을 포함합니다.
+예전 버전은 loopback HTTP 서버, ETag polling과 선택적 SSE(`snapshot.published`, `resync.required` event)로 Board를 제공했습니다. 이 전달 방식은 폐기되었습니다.
 
-```json
-{
-  "schemaVersion": 1,
-  "snapshot": {
-    "id": "view-00001234",
-    "seq": 1234,
-    "generatedAt": "2026-07-15T15:00:00+09:00",
-    "freshness": "fresh",
-    "sourceFence": {
-      "governanceCatalog": "docs/_indexes/governance-catalog.json",
-      "initiativeRegister": "docs/_indexes/initiative-register.json",
-      "sourceEvidenceState": "fresh",
-      "evidenceCurrent": 12,
-      "evidenceChanged": 0,
-      "evidenceMissing": 0
-    },
-    "capabilities": {
-      "read": true,
-      "write": false,
-      "approvalIntents": false,
-      "execution": false
-    }
-  },
-  "migrationFence": {},
-  "currentRepository": {},
-  "policies": [],
-  "guidelines": [],
-  "initiatives": [],
-  "attention": []
-}
-```
-
-- UI가 필요로 하는 summary, initiative/project reverse index, execution projection과 evidence는 snapshot 내부 stable identity로 연결하고 raw source body/history를 복제하지 않습니다.
-- immutable response는 `ETag`를 제공하고 conditional GET의 unchanged result는 `304 Not Modified`를 사용할 수 있습니다.
-- `GET`, `HEAD`, `OPTIONS` 외 method는 `405 Method Not Allowed`입니다.
-
-## SSE Contract
-
-reference View v1은 `ETag` conditional polling과 manual refresh를 구현하며 SSE endpoint를 제공하지 않습니다. 이 section의 SSE contract는 alternate profile이 snapshot change를 알릴 때 사용할 수 있는 선택적 low-latency extension입니다. 구현한다면 WHATWG `EventSource`, `text/event-stream`, event ID, `Last-Event-ID` semantics를 따릅니다.
-
-event type:
-
-- `snapshot.published`
-- `project.changed`
-- `task.changed`
-- `attention.changed`
-- `trace.changed`
-- `freshness.changed`
-- `resync.required`
-
-payload는 source 본문이 아니라 `event_id`, `snapshot_seq`, affected resource ID와 current ETag를 포함합니다. client는 event를 command로 실행하지 않고 해당 GET resource를 다시 읽습니다.
-
-event gap, restart, buffer overflow에서는 `resync.required`를 보내거나 연결을 종료해 full snapshot resync를 유도합니다. SSE가 없거나 실패하면 ETag conditional polling과 manual refresh를 제공합니다.
+- 새 Board 전달·새로고침은 모두 `human-view export`입니다. `start`·`foreground`는 export의 호환 별칭이며 서버를 띄우지 않습니다.
+- `runtime/document-harness-view/server.mjs`와 lease/health identity 코드는 예전 버전이 남긴 서버를 `human-view stop`으로 안전하게 종료하고 회귀 테스트를 유지하기 위해서만 남아 있습니다. 새 SSE endpoint나 polling 계약을 추가하지 않습니다.
+- foreign process는 어떤 경우에도 종료하지 않으며, Board를 원격·공유 서버로 노출하는 것은 별도 사람 결정입니다.
 
 ## Freshness And Consistency Contract
 
@@ -293,11 +241,11 @@ event gap, restart, buffer overflow에서는 `resync.required`를 보내거나 �
 - source write 직후 minimum revision/hash가 deadline 안에 projection되지 않으면 exact resource direct read를 허용할 수 있습니다.
 - direct read 성공과 shared snapshot visibility lag를 별도 지표로 기록합니다.
 - delete/rename은 settled authoritative scan 뒤 tombstone합니다.
-- transient failure, connection 상태, SSE heartbeat를 freshness로 대신하지 않습니다.
+- transient failure나 파일 열람 상태를 freshness로 대신하지 않습니다.
 
 ## Read-Only And Security Boundary
 
-- 기본 bind는 loopback interface이고 `0.0.0.0`를 기본값으로 사용하지 않습니다.
+- Board 전달에는 network bind가 없습니다. 예전 서버 runtime의 상수도 loopback 전용이며 `0.0.0.0`를 사용하지 않습니다.
 - Host/Origin allowlist, same-origin policy와 restrictive CORS를 적용합니다.
 - remote access는 v1 범위 밖이며 필요하면 별도 authentication/threat model을 승인받습니다.
 - workspace root allowlist와 canonical path/symlink containment를 검사합니다.
@@ -312,12 +260,12 @@ event gap, restart, buffer overflow에서는 `resync.required`를 보내거나 �
 | Surface | Owns |
 | --- | --- |
 | public harness | schema, freshness/security contract, acceptance와 versioned reference View distribution |
-| reference runtime | Node built-ins projector/server/controller, ETag polling, local static UI와 focused tests |
-| alternate downstream runtime | 별도 profile의 language/framework, parser/cache/HTTP/SSE; 동일 acceptance와 own installation baseline 필요 |
+| reference runtime | Node built-ins projector/controller, standalone HTML export, snapshot JSON export와 focused tests (retired server는 safe-stop 회귀용) |
+| alternate downstream runtime | 별도 profile의 language/framework와 export 방식; 동일 snapshot acceptance와 own installation baseline 필요 |
 | source workspace | authoritative docs, policy/directive, task/checkpoint/receipt/evidence |
 | optional broker | human identity, exact approval fence, constrained source write, validator receipt |
 
-reference v1은 Node 20 built-in module, persistent DB 없음, `.document-harness/runtime/view/` rebuildable state, exact `127.0.0.1:0`, ETag polling과 repository fingerprint/instance/PID/health lease supervisor를 고정합니다. repository-specific static identity, governance catalog path, allowlisted loopback probe와 quality command만 generated config로 달라지며 canonical checkpoint root는 `docs/checkpoints/`로 고정됩니다. remote profile, authentication, SSE와 organization-specific sensitivity extension은 별도 decision입니다.
+reference v1은 Node 20 built-in module, persistent DB 없음, `.document-harness/runtime/view/` rebuildable state, standalone HTML export와 예전 서버의 repository fingerprint/instance/PID/health lease safe-stop을 고정합니다. repository-specific static identity, governance catalog path, allowlisted loopback probe와 quality command만 generated config로 달라지며 canonical checkpoint root는 `docs/checkpoints/`로 고정됩니다. remote profile, authentication, 서버 전달과 organization-specific sensitivity extension은 별도 decision입니다.
 
 ## Failure Boundaries And Recovery
 
@@ -327,15 +275,15 @@ reference v1은 Node 20 built-in module, persistent DB 없음, `.document-harnes
 | partial save/parse error | previous valid record 유지 + degraded/error 표시 |
 | mixed generation race | generation 폐기 후 같은 read fence에서 rebuild |
 | rename/delete ambiguity | settled scan까지 old record를 stale/degraded로 유지 |
-| SSE reconnect gap | full snapshot resync |
+| stale exported Board | 재생성 전까지 최신이라고 전달하지 않음; `human-view export`로 재생성 |
 | cache loss | registered source에서 rebuild |
 | secret/path scope violation | fail closed, resource 미노출, security log |
 | source/view mismatch | view를 authority로 승격하지 않고 direct source 확인 |
 
 ## Observability
 
-- latency: source observed→snapshot published, GET, SSE notification, direct-read와 shared visibility
-- traffic: source event, GET, connected SSE client
+- latency: source change→export 완료, direct-read와 shared visibility
+- traffic: export 횟수와 snapshot 크기
 - errors: parse, validation, reconciliation, publish, event gap, path/sensitivity rejection
 - saturation: pending projection count/age, event buffer, connections, cache/disk headroom
 - human control: oldest actionable attention, wait/review duration, stale-state error, trace broken/stale count
@@ -353,8 +301,8 @@ alert는 현재 발생 중이고 사용자가 완화할 수 있는 증상에 한
 | HV-05 | snapshot race | response에 mixed generation 없음 |
 | HV-06 | lifecycle separation | status와 loop state를 함께 보이고 의미를 합치지 않음 |
 | HV-07 | attention visibility | blocked/wait/review/stopped attention이 숨지 않음 |
-| HV-08 | optional SSE extension | 제공할 때만 Last-Event-ID, gap 시 full resync; reference v1에는 미구현 |
-| HV-09 | reference polling | ETag/304와 manual refresh로 수렴 |
+| HV-08 | snapshot export | `export --json`의 `snapshot.json` SHA-256이 출력 보고와 일치하고 `board.html`에 같은 snapshot이 포함됨 |
+| HV-09 | regeneration | source 변경 후 `human-view export`로 새 `generatedAt` snapshot이 생성됨 |
 | HV-10 | trace drift | exact edge와 revision, changed rule의 stale 상태 표시 |
 | HV-11 | read-only | mutation 405, source write capability 없음 |
 | HV-12 | source scope security | traversal, symlink escape, secret, permissive CORS 차단 |
@@ -362,7 +310,7 @@ alert는 현재 발생 중이고 사용자가 완화할 수 있는 증상에 한
 | HV-14 | canonical tabs | `overview`, `domain`, `policies`, `guidelines`, `initiatives`, `review`, `execution`, `evidence`가 순서대로 있고 configured label과 keyboard navigation 가능 |
 | HV-15 | DDD Domain projection | AI Domain Expert의 exact delivery supervision 문제·영향·대안·권고·confidence·사람 결정 질문과 선택된 최소 충분 model slice, landscape/context map/context sets, model revision, role views, open questions, exact-byte authority/freshness가 source-derived read-only 상태로 보임 |
 | HV-15 | cross-tab consistency | 모든 tab이 같은 snapshot/read fence를 사용하고 mixed generation이 없음 |
-| HV-16 | refresh continuity | polling/manual refresh 후 tab, filter, search, expansion과 focus가 유지됨 |
+| HV-16 | refresh continuity | 재생성한 Board를 다시 열어도 tab, filter, search, expansion과 focus가 유지됨 |
 | HV-17 | local asset boundary | external CDN/font/script request가 0이고 local-only/read-only가 유지됨 |
 | HV-18 | migration fence invalid | unresolvable base/receipt mismatch가 degraded attention이며 source evidence state와 분리됨 |
 | HV-19 | current HEAD advanced | HEAD movement가 표시되지만 unchanged source evidence는 fresh 유지 |
@@ -377,9 +325,9 @@ alert는 현재 발생 중이고 사용자가 완화할 수 있는 증상에 한
 ## Decisions
 
 - human view는 source of truth가 아니라 immutable derived projection입니다.
-- v1은 local loopback read-only이고 approval broker/write는 별도 단계입니다.
+- Board는 서버 없는 read-only 단일 HTML이고 approval broker/write는 별도 단계입니다.
 - reference v1은 watcher를 사용하지 않고 periodic reconciliation을 correctness authority로 둡니다. alternate watcher는 hint입니다.
-- reference v1 transport는 ETag conditional polling이며 SSE는 alternate profile의 optional GET refresh notification입니다.
+- 전달은 standalone HTML export이며 서버 polling·SSE transport는 폐기되었습니다(Retired Server Transport).
 - freshness와 connection health를 분리합니다.
 - UI summary는 설명 계층이며 state, authority, receipt, freshness는 machine-readable source에서 계산합니다.
 - v1 presentation은 repository별 독립 server, `presentation.displayName` 기본값 `Board`, 정적 repository identity와 seven-tab single-page profile을 사용합니다.
@@ -394,7 +342,7 @@ alert는 현재 발생 중이고 사용자가 완화할 수 있는 증상에 한
 ## Open Questions
 
 - remote/alternate profile의 authentication, transport security와 authorization
-- alternate SSE profile의 visibility SLO, event retention과 resync bounds
+- orchestrator가 snapshot JSON을 소비할 때의 재생성 주기와 visibility SLO
 - source sensitivity/redaction schema와 organization-specific secret patterns
 - cryptographic receipt/signature가 필요한 조직 trust boundary
 
@@ -412,6 +360,7 @@ alert는 현재 발생 중이고 사용자가 완화할 수 있는 증상에 한
 
 ## Change Log
 
+- 2026-11-26: 폐기된 서버·polling·SSE 운영 규칙과 "이 계약이 우선" 덮어쓰기 문구를 제거하고 standalone HTML·snapshot JSON export를 유일한 전달 계약으로 정리했다.
 - 2026-07-15: execution-loop-plane에서 projector, snapshot API, SSE, freshness, security, runtime, observability와 view acceptance 책임을 분리했다.
 - 2026-07-16: repository별 정적 identity, five top tabs, cross-tab snapshot fence, refresh-stable interaction과 local semantic asset profile을 고정했다.
 - 2026-07-29: DDD Domain projection과 canonical eight-tab profile v3를 추가하고 approval/freshness를 source-derived read-only 상태로 고정했다.

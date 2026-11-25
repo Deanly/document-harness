@@ -43,6 +43,38 @@ document-harness를 여러 AI 작업자를 조율하는 외부 orchestrator 아�
 - 설정은 `docs/lib/harness-profile.mjs`가 읽고 검증합니다. 알 수 없는 surface, 하네스 소유 surface의 위임, enforced 예산과 orchestrator 예산 소유의 동시 선언은 설정 오류로 실패합니다.
 - orchestrator는 승인·도메인 의미·정책을 새로 만들지 않습니다. 사람 결재 원장은 "그 사람이 그 bytes를 승인했다"는 사실의 신뢰 뿌리가 될 뿐입니다.
 
+## Configuration Example
+
+`execution_loop`와 `method`는 orchestrator 없이도 쓸 수 있고, `orchestrator` 아래 항목은 `enabled: true`일 때만 적용됩니다.
+
+```yaml
+method:
+  provider: superpowers
+  on_unavailable: record-lower-grade
+execution_loop:
+  budget_mode: none              # orchestrator가 예산과 중단을 소유
+orchestrator:
+  enabled: true
+  system: lab                    # 외부 참조의 system 값과 같아야 함
+  surface_owners:
+    progress_state: orchestrator
+    wbs_progress: orchestrator
+    decision_log: orchestrator
+    current_status: orchestrator
+    budget: orchestrator
+  numbering:
+    mode: provisional
+  checkpoint_layout: per-assignment
+  external_approval:
+    verify_command:
+      - node
+      - tools/lab-approval-verify.mjs   # orchestrator가 제공하는 확인 명령
+    timeout_seconds: 30
+    enforce_from: "2026-12-01T00:00:00Z"
+```
+
+설정 확인: `node docs/lib/harness-profile.mjs --root . json`(해석 결과), `... check`(검증만).
+
 ## External Approval Ledger
 
 1. orchestrator가 사람 결재를 받으면 결재 ID, 결정 시각, 결정자, 승인 대상 bytes의 SHA-256을 원장에 남깁니다.
@@ -109,6 +141,34 @@ orchestrator가 시간·호출 횟수 강제 종료를 두지 않고 스스로 �
 
 계정·세션 전환으로 작업 방법 플러그인(기본 Superpowers)의 설치 상태가 세션마다 다를 수 있습니다. 하네스는 provider가 없을 때 실행을 막지 않고 checkpoint `method_grade: unavailable`로 기록합니다(기본 `method.on_unavailable: record-lower-grade`). 반드시 provider가 있어야 하는 저장소만 `block`을 선택합니다. 다른 provider를 쓰면 `method.provider`에 그 식별자를 적고, provider를 쓰지 않으면 `none`과 `method_grade: not-applicable`을 씁니다. 계약은 `docs/guide/superpowers-integration.md`의 Method Provider입니다.
 
+## Silverstone Agent Lab Binding
+
+Silverstone Agent Lab은 이 계약의 첫 참조 binding입니다. 하네스 코드는 Lab에 의존하지 않으며 아래는 설정과 운영 대응입니다.
+
+| Lab 개념 | 하네스 대응 |
+| --- | --- |
+| 사용자 결재(approval)와 결재 ID | 외부 승인 원장: 영수증 `externalAuthority.system: lab`, `approvalId`; `verify_command`가 Lab DB의 결재를 확인 |
+| PM 역할 | coordination lane(권위 순위 3). 진행 상태·WBS·결정 로그·현재 현황·예산을 소유(`surface_owners`), 의미 차단 해제·위험 수용 불가 |
+| 도메인 전문가 역할 | `ai-domain-expert` 역할 계약(권위 순위 2). Lab 형식 예시는 공개 배포본의 `docs/examples/orchestrator-roles/silverstone-agent-lab/` |
+| 작업자 배정·배정 worktree | `checkpoint_layout: per-assignment`, `assignment_id` = 배정 ID slug, `actor_role` = 역할 ID |
+| Lab 작업 ID·이슈 키 | task `orchestrator_task_id: lab:<id>`, `issue_key` |
+| `publish_approved_git_branch` 결재 | 원격 반영은 Lab 결재가 소유. 번호 발급은 `numbering.mode: provisional`로 원격 없이 하고 통합 브랜치에서 finalize |
+| 시간·호출 횟수 강제 종료 없음 | `execution_loop.budget_mode: none` 또는 `advisory` |
+| 계정 프로필·세션 전환 | 세션마다 method provider 확인, 없으면 `method_grade: unavailable` |
+| 비서의 읽기 전용 실행(CLAUDE.md 텍스트만 32 KiB까지 전달) | `CLAUDE.md`의 `## Core Rules`가 import 없이 핵심 규칙 전달, 진입 지침 크기 상한 검사 |
+| Lab 화면 | `human-view export --json`의 `snapshot.json`, 검증기 `--json` 결과 |
+
+### Lab 쪽에서 구현해야 할 것
+
+1. 결재 확인 명령: stdin의 `document-harness.external-approval-check` 요청을 받아 Lab DB에서 `approvalId`의 결정자·결정 시각·승인 대상 digest를 조회하고 `{"schemaVersion":1,"status":"confirmed",...}` 또는 `unknown`/`rejected`를 출력하는 CLI. 저장소 밖 Lab 설치 경로를 쓰려면 저장소에 얇은 래퍼를 두고 `verify_command`에서 호출합니다.
+2. 결재 시 승인 대상 bytes의 SHA-256(`sourceDigest`)을 결재 기록에 저장하고, 작업자가 영수증에 `externalAuthority`를 채울 수 있게 결재 ID·결정자 식별자·결정 시각을 도구 결과로 돌려주기.
+3. PM이 하네스 소유 surface(목표·범위·완료 기준·도메인·근거)를 Lab DB에만 기록하지 않고 task 문서로 반영하도록 PM 역할 지침에 연결하기. orchestrator 소유 surface는 `- Orchestrator Ref: lab:<locator>`로 가리키게 하기.
+4. 배정 생성 시 `docs/checkpoints/<TASK>/<assignment>.md`를 템플릿으로 만들고, 배정 상태 변화 때 집계 `loop_state`를 task에 반영하는 통합 단계.
+5. 문서 발급 담당 역할에 상시 결재 하나를 연결하고 통합 브랜치에서 `finalize-provisional`과 `validate-document-bridge.sh --require-final --all`을 실행하는 단계.
+6. 공개 배포본의 `docs/examples/orchestrator-roles/silverstone-agent-lab/` 예시를 Lab 역할로 등록하고, 역할 지침이 "공통 지침은 추가 승인 조건을 만들지 않는다"와 충돌하지 않도록 하네스의 사람 결정 경계를 결재 원장 확인으로 충족시키기.
+7. 검증기 `--json`과 `snapshot.json`을 Lab 화면에 표시하고, 실패 항목의 `paths`로 문서를 열 수 있게 하기.
+8. 비서 읽기 전용 실행에 `CLAUDE.md` 대신 `AGENTS.md`만 있는 저장소가 있으면 둘 다 전달하거나 `CLAUDE.md`를 추가하도록 안내하기(현재 Lab 코드는 `CLAUDE.md`가 있으면 `AGENTS.md`를 전달하지 않음).
+
 ## Authority Boundary
 
 - 이 guide는 `docs/governance/policy-to-evidence.md`의 External Orchestrator Approval Ledger 계약을 운영 절차로 풀어 씁니다.
@@ -117,10 +177,13 @@ orchestrator가 시간·호출 횟수 강제 종료를 두지 않고 스스로 �
 
 ## References
 
-- `docs/governance/policy-to-evidence.md`
-- `docs/schemas/external-authority-ref.schema.json`
-- `docs/_templates/document-harness.yaml`
+- `docs/governance/policy-to-evidence.md`: External Orchestrator Approval Ledger
+- `docs/architecture/execution-loop-plane.md`: Multi-Actor Checkpoints, Orchestrator-Owned Surfaces, budget modes
+- `docs/guide/ddd-domain-design.md`: Authority Order With An External Orchestrator
+- `docs/guide/superpowers-integration.md`: Method Provider
+- `docs/schemas/external-authority-ref.schema.json`, `docs/schemas/role-contract.schema.json`
+- `docs/_templates/document-harness.yaml`, `docs/_templates/roles/`, `docs/_templates/execution-assignment-checkpoint.md`
 
 ## Change Log
 
-- 2026-11-26: 외부 orchestrator 연동 guide를 만들고 외부 승인 원장 확인 절차와 surface ownership을 추가했다.
+- 2026-11-26: 외부 orchestrator 연동 guide를 만들고 외부 승인 원장, surface ownership, provisional 발급, 다중 작업자 checkpoint, 예산 모드, 역할 계약, 기계 판독 출력, method provider, 설정 예시와 Silverstone Agent Lab binding을 정리했다.

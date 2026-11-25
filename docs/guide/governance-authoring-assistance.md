@@ -30,7 +30,7 @@ tags:
 - Status: current
 - Governance Role: operational-guidance
 - Created: 2026-07-18
-- Updated: 2026-07-18
+- Updated: 2026-08-19
 - Related Design: docs/governance/policy-to-evidence.md; docs/governance/initiative-governance.md
 
 ## Purpose

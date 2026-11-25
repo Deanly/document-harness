@@ -4,7 +4,7 @@ Execution method: follow `docs/guide/superpowers-integration.md` (configurable m
 
 ### Board HTML delivery — current contract
 
-로컬 서버 방식은 폐기합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행합니다. 출력된 절대 경로의 `board.html`을 링크로 전달하고 브라우저에서 직접 엽니다. CSS·스크립트·검증된 스냅샷을 포함한 한 파일이며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 브라우저에서 다시 읽어야 합니다. 실패 시 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. 이 계약은 아래 및 이전 문서의 서버 시작·포트·SSE·폴링 규칙보다 우선합니다. Board open/start/refresh 요청은 모두 export로 처리하고 서버를 실행하지 않습니다. 기존 서버 종료에는 신원을 확인하는 `human-view stop`만 사용합니다.
+Board는 단일 HTML 파일로 전달합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행하고, 출력된 절대 경로의 `board.html`을 링크로 전달해 브라우저에서 직접 엽니다. 이 파일은 CSS·스크립트·검증된 스냅샷을 포함하며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 다시 열어야 하며, 생성에 실패하면 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. Board 열기·새로고침 요청은 export로 처리합니다. 예전 버전이 띄운 서버가 남아 있으면 신원을 확인하는 `human-view stop`으로만 종료합니다.
 
 This repository uses the repository-local document harness.
 
@@ -21,7 +21,7 @@ This repository uses the repository-local document harness.
 - Preserve project-owned files and dirty tracked/untracked changes.
 - Never self-grant or widen domain authority, and never self-approve policy, exceptions, migration conflicts, risk acceptance, organizational ownership, strategic domain decisions, or weakened checks.
 - Reuse fresh in-scope goals, directives, decisions, and approvals instead of asking again each turn. Exercise bounded discretion for routine, reversible, low-risk details inside the approved goal and boundaries. Ask again only for a material delta or human-only authority/risk boundary, using a plain-language summary of the goal, work so far, decision reason, changed scope, options, and approval/non-approval effects before technical fence metadata. Never make an opaque token or exact phrase the substance of approval; block only the minimum dependent action and continue only evidence-backed independent work.
-- Treat `Board` as the configurable user-facing name of this repository's read-only View. Route “View start” to `runtime/document-harness-view/bin/human-view start` followed by `url`; keep exact loopback and an OS-assigned port.
+- Treat `Board` as the configurable user-facing name of this repository's read-only View. Route “Board open/start/refresh” to `runtime/document-harness-view/bin/human-view export` and share the printed `board.html` path; never start a server or expose the Board remotely.
 - Board operation must not create or modify `docs/design/`. Board commands only project canonical domain sources; missing or discovery-only models remain attention until an independent source-backed domain-modeling task writes them.
 - Board Domain is the communication channel for AI Domain Expert supervision. It projects exact delivery-linked supervision/decision receipts beside `docs/design/` truth and keeps unresolved conflicts as closeout-blocking attention.
 - Treat `INSTALLED_NOT_VERIFIED` and `INSTALLED_AWAITING_REVIEW` as incomplete.

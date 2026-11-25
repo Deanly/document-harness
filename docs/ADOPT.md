@@ -4,7 +4,7 @@ title: adopt-document-harness
 status: current
 owner:
 created: 2026-07-15
-updated: 2026-07-17
+updated: 2026-11-26
 related_design:
   - docs/architecture/harness-adoption-plane.md
   - docs/governance/policy-to-evidence.md
@@ -25,7 +25,7 @@ Execution method: follow `docs/guide/superpowers-integration.md` (configurable m
 
 ### Board HTML delivery — current contract
 
-로컬 서버 방식은 폐기합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행합니다. 출력된 절대 경로의 `board.html`을 링크로 전달하고 브라우저에서 직접 엽니다. CSS·스크립트·검증된 스냅샷을 포함한 한 파일이며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 브라우저에서 다시 읽어야 합니다. 실패 시 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. 이 계약은 아래 및 이전 문서의 서버 시작·포트·SSE·폴링 규칙보다 우선합니다. Board open/start/refresh 요청은 모두 export로 처리하고 서버를 실행하지 않습니다. 기존 서버 종료에는 신원을 확인하는 `human-view stop`만 사용합니다.
+Board는 단일 HTML 파일로 전달합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행하고, 출력된 절대 경로의 `board.html`을 링크로 전달해 브라우저에서 직접 엽니다. 이 파일은 CSS·스크립트·검증된 스냅샷을 포함하며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 다시 열어야 하며, 생성에 실패하면 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. Board 열기·새로고침 요청은 export로 처리합니다. 예전 버전이 띄운 서버가 남아 있으면 신원을 확인하는 `human-view stop`으로만 종료합니다.
 
 이 문서는 새 repository 또는 이미 자체 문서 하네스가 있는 mature repository에 document-harness를 안전하게 적용하기 위한 단일 reusable entrypoint입니다.
 
@@ -145,9 +145,9 @@ post-apply file byte 또는 mode가 바뀌면 rollback은 강행하지 않고 `N
 - dangling leaf symlink와 ancestor symlink는 missing path가 아니라 conflict입니다. plan/apply/rollback은 이를 따라가거나 atomic replace로 덮어쓰지 않습니다.
 - apply는 plan의 `status`나 `attention`을 신뢰하지 않고 current target, installation lock, requested profile closure, release action으로 decision state를 다시 계산합니다.
 - View runtime state는 cache 삭제 뒤 source에서 rebuild 가능해야 합니다. runtime은 state directory 안의 exact self-ignoring marker를 검증해 root `.gitignore`를 수정하지 않고도 Git working tree에 노출되지 않게 합니다.
-- repo별 View는 독립 process이며 기본 `127.0.0.1` + OS-assigned port입니다.
+- repo별 Board는 `human-view export`가 만드는 단일 `board.html`이며 서버·포트를 열지 않습니다.
 - 사용자용 이름은 `presentation.displayName`이며 기본값은 `Board`입니다. 기술 executable/path의 `human-view` 호환성을 유지합니다. `<displayName> / <repository>`는 모든 tab과 scroll 위치에서 보여야 합니다.
-- AI는 approved port envelope 안에서 exact port를 선택할 수 있지만 remote bind나 foreign process kill은 할 수 없습니다.
+- AI는 foreign process를 종료하지 않으며 Board를 원격에 노출하지 않습니다. 남은 예전 서버는 신원이 일치할 때만 `human-view stop`으로 종료합니다.
 - document-harness workflow skill은 target repository 안에 설치합니다. user-global skill/config에 설치하거나 의존하지 않습니다.
 
 ## Initial Outputs
@@ -257,6 +257,7 @@ upgrade에서 project-owned로 보존한 `AGENTS.md`, `CLAUDE.md`, `new-doc.sh`,
 
 ## Change Log
 
+- 2026-11-26: method provider 짧은 참조로 바꾸고 폐기된 서버·포트 규칙과 덮어쓰기 문구를 제거했다.
 - 2026-07-15: new/mature/versioned adoption routing, ownership-aware plan/apply, policy extraction과 repo-local View handoff를 reusable entrypoint로 추가했다.
 - 2026-07-16: canonical project skill과 thin Claude adapter를 repository별 initialize/migrate output으로 추가하고 global install을 금지했다.
 - 2026-07-16: executable `plan|apply|verify|rollback`, exact status model, versioned reference View, nested governance migration fence와 fail-closed verification 절차를 v1 entrypoint에 정렬했다.

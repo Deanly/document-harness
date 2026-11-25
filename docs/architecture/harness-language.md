@@ -5,7 +5,7 @@ status: current
 domain: document-harness-language
 owner:
 created: 2026-04-10
-updated: 2026-07-17
+updated: 2026-07-18
 retrieval_class:
   - term-excerpt
 context:
@@ -30,7 +30,7 @@ tags:
 - Domain: ubiquitous-language
 - Owner:
 - Created: 2026-04-10
-- Updated: 2026-07-17
+- Updated: 2026-07-18
 - Referenced By:
   - `docs/README.md`
   - `docs/architecture/control-plane.md`

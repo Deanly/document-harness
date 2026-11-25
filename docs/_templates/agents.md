@@ -34,7 +34,7 @@
 
 ## Documentation Rules
 
-- Preserve YAML frontmatter and keep it in sync with first-screen bullet metadata.
+- Preserve YAML frontmatter and keep it in sync with first-screen bullet metadata (`./docs/bin/validate-doc-metadata.sh` checks dates).
 - Keep `source_refs` populated for source-backed claims.
 - DDD design documents hold current truth only after an exact-byte human-confirmed or delegated-AI authority receipt. Initiative, project, and task status sections are append-only history.
 - Promote reusable answers into `guide`, `design`, `initiative`, `project`, or `task`; prefer a narrow guide over growing `docs/README.md`.
@@ -52,6 +52,7 @@
 ./docs/bin/validate-execution-loop.sh --all
 ./docs/bin/validate-closeout.sh --all
 ./docs/bin/validate-external-approval.sh --all
+./docs/bin/validate-doc-metadata.sh --all
 git diff --check
 ```
 

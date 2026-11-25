@@ -5,7 +5,7 @@ status: current
 domain: control-plane
 owner:
 created: 2026-04-14
-updated: 2026-08-01
+updated: 2026-11-26
 retrieval_class:
   - core-start
 context:
@@ -29,7 +29,7 @@ tags:
 - Domain: control-plane
 - Owner:
 - Created: 2026-04-14
-- Updated: 2026-08-01
+- Updated: 2026-11-26
 - Referenced By:
   - `docs/README.md`
 
@@ -116,7 +116,7 @@ tags:
 | `docs/governance/policy-to-evidence.md` | human policy, AI proposal, approval, exception, evidence traceability | Active | governance-sensitive work에서 선택 |
 | `docs/governance/initiative-governance.md` | policy/guideline → 추진안 → project/task hierarchy, approval, legacy bridge | Active | initiative authoring, project linkage, umbrella migration에서 선택 |
 | `docs/architecture/execution-loop-plane.md` | checkpoint, attention, stop/resume, evidence barrier | Active | loop-enabled task 실행에서 선택 |
-| `docs/architecture/human-control-view-plane.md` | projector, snapshot API/SSE, freshness, read-only security/runtime | Active | human view runtime 설계에서 선택 |
+| `docs/architecture/human-control-view-plane.md` | projector, standalone HTML·snapshot export, freshness, read-only security/runtime | Active | human view runtime 설계에서 선택 |
 | `docs/architecture/harness-adoption-plane.md` | executable ownership-aware initialize/migrate/upgrade/verify/rollback, policy extraction, versioned repo-local View/quality handoff | Active | public v1 CLI/schema/release/status contract; existing repository adoption에서 선택 |
 | `docs/architecture/harness-language.md` | canonical term 정렬 | Active | |
 | `docs/guide/ddd-domain-design.md` | AI Domain Expert 최고 감독 권한, exact model/implementation review, Board decision package | Active | domain boundary 정의, 구현 정렬, 사용자 판단과 closeout에서 선택 |
@@ -232,6 +232,7 @@ tags:
 
 ## Change Log
 
+- 2026-11-26: human-control-view-plane 설명을 standalone HTML·snapshot export 기준으로 갱신했다.
 - 2026-04-14: starter control-plane 문서 생성.
 - 2026-04-16: umbrella initiative policy와 active umbrella project surface 추가.
 - 2026-05-01: project human issuance 규칙 추가.

@@ -19,7 +19,7 @@ const TEST_DIR = path.join(SCRIPT_DIR, "test");
 const MAX_PROBE_RESPONSE_BYTES = 64 * 1024;
 
 function usage() {
-  process.stdout.write(`Usage: human-view <command> [options]\n\nCommands:\n  doctor       Validate config, sources, runtime, and projection\n  refresh      Refresh allowlisted read-only repository/runtime probes\n  start        Start this repository's independent loopback View server\n  foreground   Run the View server in the foreground\n  status       Show the identity and health of this repository's View\n  url          Print the current View URL\n  snapshot     Build and print a fresh projection without starting a server\n  test         Run focused View runtime tests (no project config required)\n  stop         Stop only a View process whose lease and health identity match\n\nOptions:\n  --root PATH      Repository root (default: current directory)\n  --config PATH    Config path relative to root (default: runtime/document-harness-view/config.json)\n  --port auto      Reserved compatibility option; only OS-assigned ports are supported\n`);
+  process.stdout.write(`Usage: human-view <command> [options]\n\nCommands:\n  doctor       Validate config, sources, runtime, and projection\n  export       Write the standalone board.html and print its absolute path (--json also writes snapshot.json)\n  snapshot     Build and print a fresh projection as JSON\n  refresh      Refresh allowlisted read-only repository/runtime probes\n  start        Alias of export (no server is started)\n  foreground   Alias of export (no server is started)\n  status       Show the identity of a server left by an older release\n  url          Print the URL of a server left by an older release\n  test         Run focused View runtime tests (no project config required)\n  stop         Stop only a retired View server whose lease and health identity match\n\nOptions:\n  --root PATH      Repository root (default: current directory)\n  --config PATH    Config path relative to root (default: runtime/document-harness-view/config.json)\n  --port auto      Reserved compatibility option\n  --json           export: also write snapshot.json and print a JSON report\n`);
 }
 
 function parseArgs(argv) {
@@ -442,7 +442,8 @@ async function runTests() {
     .filter((name) => name.endsWith(".test.mjs"))
     .sort()
     .map((name) => path.join(TEST_DIR, name));
-  const result = spawnSync(process.execPath, ["--test", ...tests], { stdio: "inherit" });
+  // TAP keeps the report format identical across Node versions (Node 23+ defaults to spec).
+  const result = spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...tests], { stdio: "inherit" });
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 

@@ -765,6 +765,17 @@
       "sourcePath": "docs/lib/validator-json.mjs",
       "targetPath": "docs/lib/validator-json.mjs",
       "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/bin/validate-doc-metadata.sh",
+      "targetPath": "docs/bin/validate-doc-metadata.sh",
+      "profiles": ["core"],
+      "mode": "0755"
+    },
+    {
+      "sourcePath": "docs/lib/doc-metadata.mjs",
+      "targetPath": "docs/lib/doc-metadata.mjs",
+      "profiles": ["core"]
     }
   ],
   "verification": {
@@ -852,7 +863,9 @@
       "docs/_templates/roles/closeout-owner.json",
       "docs/lib/role-contracts.mjs",
       "docs/schemas/role-contract.schema.json",
-      "docs/lib/validator-json.mjs"
+      "docs/lib/validator-json.mjs",
+      "docs/bin/validate-doc-metadata.sh",
+      "docs/lib/doc-metadata.mjs"
     ],
     "requiredGateIds": [
       "view-doctor",

@@ -658,7 +658,7 @@ validate_public_surfaces() {
     for section in \
       Purpose 'Authority Boundary' Invariants 'Projection Pipeline' \
       'Single-Repository Presentation Contract' 'Interaction Stability Contract' 'Semantic Visual Contract' \
-      'Snapshot API Contract' 'SSE Contract' 'Freshness And Consistency Contract' \
+      'Snapshot API Contract' 'Retired Server Transport' 'Freshness And Consistency Contract' \
       'Read-Only And Security Boundary' 'Runtime Boundary' \
       'Failure Boundaries And Recovery' Observability 'Acceptance Scenarios' \
       Decisions 'Open Questions' References 'Change Log'
@@ -670,8 +670,17 @@ validate_public_surfaces() {
     done
     require_contains "$HUMAN_VIEW_DESIGN" '405 Method Not Allowed'
     require_contains "$HUMAN_VIEW_DESIGN" 'capabilities'
-    require_contains "$HUMAN_VIEW_DESIGN" 'snapshot.published'
-    require_contains "$HUMAN_VIEW_DESIGN" 'resync.required'
+    require_contains "$HUMAN_VIEW_DESIGN" 'human-view export --json'
+    require_contains "$HUMAN_VIEW_DESIGN" 'snapshot.json'
+    # The retired server transport must not come back as an operator rule.
+    for retired in 'View start” to `human-view start`' 'human-view start` 후 `human-view url`' '이 계약은 아래 및 이전 문서의'; do
+      for file in "$HUMAN_VIEW_DESIGN" "$HUMAN_VIEW_GUIDE" "$EXECUTION_ENTRY" "$REPO_ROOT/AGENTS.md" "$DOCS_DIR/ADOPT.md" \
+        "$DOCS_DIR/_templates/adoption/agents.md" "$DOCS_DIR/_templates/adoption/adopt.md" "$DOCS_DIR/guide/codex-agent-guidance.md"; do
+        if [[ -f "$file" ]] && grep -Fq -- "$retired" "$file"; then
+          error "retired Board server rule '$retired' remains in ${file#$REPO_ROOT/}"
+        fi
+      done
+    done
     for value in 'displayName' 'locale' 'tabLabels' 'overview' 'domain' 'policies' 'guidelines' 'initiatives' 'review' 'execution' 'evidence'; do
       require_contains "$HUMAN_VIEW_DESIGN" "$value"
     done

@@ -4,7 +4,7 @@ title: execute
 status: current
 owner: Codex
 created: 2026-07-15
-updated: 2026-08-19
+updated: 2026-11-26
 related_design:
   - docs/architecture/control-plane.md
   - docs/governance/policy-to-evidence.md
@@ -27,7 +27,7 @@ tags:
 - Status: current
 - Owner: Codex
 - Created: 2026-07-15
-- Updated: 2026-08-01
+- Updated: 2026-11-26
 - Related Design: docs/architecture/control-plane.md; docs/governance/policy-to-evidence.md; docs/governance/initiative-governance.md; docs/architecture/execution-loop-plane.md; docs/architecture/human-control-view-plane.md
 
 ## Purpose
@@ -195,10 +195,11 @@ handoff에는 최소한 goal, task/attempt/checkpoint revision, last valid evide
 - state/checkpoint/receipt contract: `docs/architecture/execution-loop-plane.md`
 - 운영 예외와 failure response: `docs/guide/execution-loop-operations.md`
 - 사용자 projection: `docs/guide/human-control-view.md`
-- projector/API/SSE/freshness/security: `docs/architecture/human-control-view-plane.md`
+- projector/snapshot export/freshness/security: `docs/architecture/human-control-view-plane.md`
 
 ## Change Log
 
+- 2026-11-26: 역할별 minimal_profiles 진입, 예산 모드, method provider 등급과 snapshot export 참조를 반영하고 frontmatter/본문 날짜를 맞췄다.
 - 2026-08-19: 이미 정한 authority의 반복 승인을 금지하고 bounded agent discretion, human-readable decision package와 최소 범위 차단을 추가했다.
 - 2026-07-18: policy/guideline/initiative를 project/task 실행 전 mandatory governance gate로 추가하고 freshness, approval, lineage와 conflict stop을 고정했다.
 - 2026-07-15: loop-enabled task의 load order, start gate, state routing, evidence barrier, closeout과 handoff를 단일 실행 진입점으로 정리했다.

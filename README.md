@@ -44,7 +44,7 @@ Board is now a standalone HTML document. Run `./runtime/document-harness-view/bi
 - `docs/_indexes/retrieval-policy.yaml`: downstream runtime이 읽을 machine-readable 검색 기본값
 - `docs/governance/policy-to-evidence.md`: human policy, AI proposal, approval, exception, policy-to-evidence 권한 계약
 - `docs/architecture/execution-loop-plane.md`: Execute checkpoint, attention, stop/resume, evidence barrier 계약
-- `docs/architecture/human-control-view-plane.md`: Markdown/Git truth의 projector, snapshot API/SSE, freshness, security/runtime 계약
+- `docs/architecture/human-control-view-plane.md`: Markdown/Git truth의 projector, standalone HTML·snapshot export, freshness, security/runtime 계약
 - `docs/architecture/harness-adoption-plane.md`: initialize/migrate/upgrade, file ownership, plan/apply fence, repo-local View와 quality handoff 계약
 - `docs/guide/human-control-view.md`: local read-only 화면의 정보 구조와 사용자 운영 절차
 - `docs/guide/repository-policy-extraction.md`: 기존 문서·설정·코드에서 사람이 검토할 정책/지침 후보를 추출하는 계약

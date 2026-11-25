@@ -4,7 +4,7 @@ title: human-control-view
 status: current
 owner: Codex
 created: 2026-07-15
-updated: 2026-08-19
+updated: 2026-11-26
 related_project: []
 related_task: []
 related_design:
@@ -33,7 +33,7 @@ tags:
 - Status: current
 - Owner: Codex
 - Created: 2026-07-15
-- Updated: 2026-08-01
+- Updated: 2026-11-26
 - Related Project:
 - Related Task:
 - Related Design: docs/architecture/control-plane.md; docs/architecture/execution-loop-plane.md; docs/architecture/human-control-view-plane.md; docs/governance/policy-to-evidence.md
@@ -42,11 +42,11 @@ tags:
 
 ### Board HTML delivery — current contract
 
-로컬 서버 방식은 폐기합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행합니다. 출력된 절대 경로의 `board.html`을 링크로 전달하고 브라우저에서 직접 엽니다. CSS·스크립트·검증된 스냅샷을 포함한 한 파일이며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 브라우저에서 다시 읽어야 합니다. 실패 시 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. 이 계약은 아래 및 이전 문서의 서버 시작·포트·SSE·폴링 규칙보다 우선합니다. Board open/start/refresh 요청은 모두 export로 처리하고 서버를 실행하지 않습니다. 기존 서버 종료에는 신원을 확인하는 `human-view stop`만 사용합니다.
+Board는 단일 HTML 파일로 전달합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행하고, 출력된 절대 경로의 `board.html`을 링크로 전달해 브라우저에서 직접 엽니다. 이 파일은 CSS·스크립트·검증된 스냅샷을 포함하며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 다시 열어야 하며, 생성에 실패하면 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. Board 열기·새로고침 요청은 export로 처리합니다. 예전 버전이 띄운 서버가 남아 있으면 신원을 확인하는 `human-view stop`으로만 종료합니다.
 
 이 guide는 repository 하나에 연결된 local view에서 project/task의 현재 위치, 사람의 행동이 필요한 attention, policy-to-task trace, evidence와 freshness를 빠르게 판단하는 운영 절차를 설명합니다.
 
-loop state/checkpoint/attention canonical fields는 `docs/architecture/execution-loop-plane.md`, projector/API/polling/optional-SSE/freshness/security contract는 `docs/architecture/human-control-view-plane.md`를 우선합니다.
+loop state/checkpoint/attention canonical fields는 `docs/architecture/execution-loop-plane.md`, projector/snapshot export/freshness/security contract는 `docs/architecture/human-control-view-plane.md`를 우선합니다.
 
 ## Operator Mental Model
 
@@ -56,7 +56,7 @@ local view는 cockpit이지 기록 원장이 아닙니다.
 
 - Markdown/Git source가 목표, 상태, checkpoint, evidence, decision/approval receipt의 truth입니다.
 - view는 source를 읽어 만든 immutable snapshot입니다.
-- reference v1의 ETag polling과 optional SSE는 새 snapshot을 읽게 할 뿐 action을 실행하지 않습니다.
+- Board는 `human-view export`가 만든 시점의 snapshot이며 action을 실행하지 않습니다. 최신 상태는 재생성으로만 반영됩니다.
 - freshness가 불확실하면 source를 확인하고 approval을 멈춥니다.
 - 사용자의 질문 답변이나 승인도 durable receipt로 source에 반영되기 전까지 완료된 결정이 아닙니다.
 
@@ -120,10 +120,11 @@ Domain 탭은 `docs/design/`의 DDD landscape, context map, bounded-context mode
 
 ```bash
 ./runtime/document-harness-view/bin/human-view doctor
+./runtime/document-harness-view/bin/human-view export
+./runtime/document-harness-view/bin/human-view export --json
+./runtime/document-harness-view/bin/human-view snapshot
 ./runtime/document-harness-view/bin/human-view refresh
-./runtime/document-harness-view/bin/human-view start
 ./runtime/document-harness-view/bin/human-view status
-./runtime/document-harness-view/bin/human-view url
 ./runtime/document-harness-view/bin/human-view stop
 ./runtime/document-harness-view/bin/human-view test
 ```
@@ -132,18 +133,17 @@ AI 도구는 사용자의 짧은 사용자 표시 언어 표현을 현재 reposi
 
 | 사용자 표현 | 수행할 기술 동작 |
 | --- | --- |
-| `View start`, `View open` | `human-view start` 후 `human-view url`로 현재 repository 주소를 안내 |
-| `View status` | `human-view status` |
-| `View refresh` | `human-view refresh` 후 새 snapshot sequence 확인 |
-| `View stop` | `human-view stop` |
+| `Board open`, `View start`, `View open` | `human-view export` 후 출력된 `board.html` 절대 경로를 안내 |
+| `View refresh` | 필요하면 `human-view refresh`로 probe를 갱신한 뒤 `human-view export`로 재생성 |
+| `View status` | `human-view status` (예전 서버 lease 확인용) |
+| `View stop` | `human-view stop` (예전 서버가 남았을 때만) |
 
-이 표현은 현재 repository의 독립 instance만 가리킵니다. 다른 repository 선택, remote bind, 임의 port 선점 또는 foreign process 종료 권한을 뜻하지 않습니다.
+이 표현은 현재 repository만 가리킵니다. 다른 repository 선택, 서버 실행, 원격 노출 또는 foreign process 종료 권한을 뜻하지 않습니다.
 
 - `doctor`는 config/catalog/source/migration fence와 projection을 read-only 검사합니다.
 - `refresh`는 allowlisted credential-free loopback probes를 읽고 runtime-local sanitized data만 atomic update합니다. quality command를 실행하지 않습니다.
-- `start`는 exact `127.0.0.1:0`에 bind하고 OS-assigned port와 repository/instance/PID identity를 lease에 publish합니다.
-- `stop`은 lease와 live health identity가 일치할 때만 SIGTERM을 보내며 foreign process는 kill하지 않습니다.
-- reference transport는 `/api/v1/snapshot` ETag polling입니다. SSE는 alternate profile에만 선택적으로 추가합니다.
+- `export`는 검증된 snapshot을 포함한 단일 `board.html`을 runtime-local state에 원자적으로 쓰고 절대 경로를 출력합니다. `--json`은 같은 snapshot을 `snapshot.json`으로 함께 쓰고 경로·SHA-256을 JSON으로 출력합니다. `start`·`foreground`는 export의 호환 별칭이며 서버를 띄우지 않습니다.
+- `stop`은 예전 버전이 띄운 서버의 lease와 live health identity가 일치할 때만 SIGTERM을 보내며 foreign process는 kill하지 않습니다.
 
 runtime-local state는 `.document-harness/runtime/view/` 아래에만 둡니다. runtime은 lease/snapshot/log/probe를 쓰기 전에 해당 디렉터리에 exact self-ignoring `.gitignore` marker를 만들고 검증하므로 root ignore rule이 없는 repository도 dirty하게 만들지 않습니다. marker가 foreign bytes 또는 symlink이면 덮어쓰지 않고 fail-closed합니다. View가 실패해도 project application runtime을 restart, deploy, scan 또는 mutate하지 않습니다.
 
@@ -250,7 +250,7 @@ AI execute loop의 내부 상태를 관찰 가능한 contract로 풀어냅니다
 
 탐색 상태는 browser-local preference이며 source authority는 아니지만, 주기적 update가 사용자의 읽기를 방해해서는 안 됩니다.
 
-- polling, SSE refresh, manual refresh와 full resync 뒤에도 active tab을 유지합니다.
+- Board를 재생성해 다시 열어도 active tab을 유지합니다.
 - tab별 filter, search query, pagination과 expanded row/card를 stable item ID 기준으로 유지합니다.
 - item이 새 snapshot에 남아 있으면 keyboard focus와 expansion을 보존합니다.
 - item이 없어졌을 때만 selection을 정리하고 non-blocking message로 이유를 표시합니다.
@@ -415,11 +415,11 @@ reference v1 Health/상단 status의 최소 정보:
 - trace broken/stale count
 - stale approval rejection count
 
-alternate watcher/SSE profile은 source-observed/full-scan timestamp, pending age, visibility lag와 event gap/resync 상태를 추가합니다. reference v1에 없는 값을 0으로 꾸미지 않습니다.
+alternate runtime이 서버 전달을 다시 도입하려면 별도 사람 결정과 별도 profile이 필요합니다.
 
 Google SRE의 four golden signals을 다음처럼 적용합니다.
 
-- latency: source-to-view, GET, SSE delay
+- latency: source 변경부터 export 완료까지
 - traffic: request, client, source event volume
 - errors: parse, publish, reconciliation, scope/fence rejection
 - saturation: pending queue, event buffer, connections, cache/disk headroom
@@ -428,14 +428,12 @@ Google SRE의 four golden signals을 다음처럼 적용합니다.
 
 ## Update Mechanism
 
-1. page load 시 immutable snapshot을 GET합니다.
-2. reference v1은 `ETag`와 `If-None-Match` conditional polling을 사용하고 unchanged response는 304로 처리합니다.
-3. background tab은 polling 빈도를 낮추고 manual refresh를 제공합니다.
-4. AI runtime controller는 meaningful action, validation, checkpoint, attention 변경 뒤 allowlisted probe를 refresh하고 새 snapshot sequence에 수렴했는지 확인합니다.
-5. alternate profile이 SSE를 지원하면 `/api/v1/events`를 `EventSource`로 구독하고 event를 command로 실행하지 않고 snapshot GET을 다시 읽습니다.
-6. optional SSE reconnect는 event ID/`Last-Event-ID`를 쓰고 gap/restart/buffer overflow는 full snapshot resync로 복구합니다.
+1. AI 도구는 meaningful action, validation, checkpoint, attention 변경 뒤와 사용자에게 전달하기 직전에 `human-view export`로 Board를 재생성합니다.
+2. Board는 생성 시각(`generatedAt`)과 snapshot의 source fence를 표시합니다. 이후의 source 변경은 재생성 전까지 반영되지 않습니다.
+3. 사용자는 재생성된 `board.html`을 다시 엽니다. 같은 브라우저에서는 active tab, filter, search, expansion을 복원합니다.
+4. orchestrator는 `export --json`의 `snapshot.json`과 SHA-256으로 같은 snapshot을 읽습니다.
 
-polling cadence와 reconciliation SLO는 profile config로 정합니다. polling/SSE 성공이나 browser refresh 자체를 source/runtime freshness proof로 사용하지 않습니다.
+브라우저 새로고침이나 파일을 연 시각은 source/runtime freshness proof가 아닙니다. 생성에 실패하면 이전 파일을 최신이라고 전달하지 않습니다.
 
 ## Read-Only Interaction Rule
 
@@ -477,9 +475,9 @@ default local view는 `GET`, `HEAD`, `OPTIONS`만 사용합니다.
 
 ## Security Checklist
 
-- [ ] loopback bind가 기본이며 remote profile은 별도 승인한다.
-- [ ] same-origin UI이고 permissive CORS를 사용하지 않는다.
-- [ ] Host/Origin validation과 DNS rebinding 방어가 있다.
+- [ ] Board 전달에 network bind가 없고 원격 노출은 별도 승인한다.
+- [ ] standalone HTML은 외부 CDN·font·runtime fetch 없이 열린다.
+- [ ] 포함된 snapshot JSON은 HTML에 안전하게 escape되어 script로 해석되지 않는다.
 - [ ] CSP와 frame embedding 차단이 있다.
 - [ ] view process는 read-only OS identity다.
 - [ ] registered source roots만 읽고 path traversal/symlink escape를 막는다.
@@ -505,7 +503,7 @@ local-only는 authentication과 browser-origin threat를 생략할 근거가 아
 | 잘못된 approval이 보임 | checkpoint/source/diff/scope fence | stale 처리하고 control disable, 새 preview 생성 |
 | optional watcher overflow | last full scan과 reconciliation | reference periodic reconciliation 또는 full scan 후 atomic snapshot publish |
 | parse 실패 | last valid record와 source readability | previous record는 `lastKnown`으로만 유지, 현재 approval/enforcement/evidence/execution은 `unverified`, 현재 승인·검토 count는 0, 오류 해결 후 retry |
-| optional SSE reconnect 반복 | Last-Event-ID와 buffer retention | full resync, reference ETag polling fallback, event payload 축소 |
+| 오래된 Board 전달 | `generatedAt`과 source fence | `human-view export`로 재생성 후 새 경로 전달 |
 | cache 손상 | source와 cache authority | cache 폐기 후 source rebuild |
 | broker 중단 | capabilities와 health | view read-only 유지, source mutation 금지 |
 
@@ -523,8 +521,7 @@ local-only는 authentication과 browser-origin threat를 생략할 근거가 아
 - [ ] 한 snapshot에 서로 다른 source/checkpoint generation이 섞이지 않는다.
 - [ ] approved/effective badge는 complete current source fence와 실제 matching human decision/effective refs 없이는 표시되지 않는다.
 - [ ] `실행 상태`는 canonical `docs/checkpoints/*.md`를 deterministic하게 선택하고 symlink/malformed input을 degraded 처리한다.
-- [ ] alternate SSE profile이면 reconnect와 event gap full resync가 동작한다.
-- [ ] reference ETag polling과 304가 동작한다.
+- [ ] `human-view export`가 단일 `board.html`을 만들고 `--json`이 같은 snapshot의 `snapshot.json`을 만든다.
 - [ ] read-only API mutation method가 모두 거부된다.
 - [ ] stale/degraded approval 실행이 0건이다.
 - [ ] degraded fallback은 이전 승인·강제 상태를 녹색 current 상태로 표시하지 않고 `마지막 확인값 · 현재 미검증`으로 표시한다.
@@ -536,7 +533,7 @@ local-only는 authentication과 browser-origin threat를 생략할 근거가 아
 - [ ] `정책`과 `지침` tab이 각각 독립 search/filter/pagination/detail state를 가지며 related guideline/policy를 양방향으로 연결한다.
 - [ ] `추진안` tab이 독립 search/filter/pagination/detail state를 가지며 정책 WHY, 선택 지침 HOW와 역색인된 Project 연결을 보여준다.
 - [ ] 모든 tab이 같은 snapshot/read fence를 사용한다.
-- [ ] polling/manual refresh 뒤 active tab, filter, search, expansion과 focus가 유지된다.
+- [ ] 재생성 후 다시 연 Board에서 active tab, filter, search, expansion과 focus가 유지된다.
 - [ ] external CDN/font/script request가 없고 same-origin local asset만 사용한다.
 - [ ] keyboard와 screen reader로 tab, filter, table expansion과 live freshness를 조작·이해할 수 있다.
 - [ ] 사용자용 chrome과 synthesized governance/project wording이 configured `presentation.locale`이고 기술 ID·enum·path·hash·command·source heading은 원형을 유지한다.
@@ -564,6 +561,7 @@ local-only는 authentication과 browser-origin threat를 생략할 근거가 아
 
 ## Change Log
 
+- 2026-11-26: 폐기된 서버 시작·포트·polling·SSE 운영 규칙과 덮어쓰기 문구를 제거하고 export 기반 운영과 `export --json` snapshot을 정리했다.
 - 2026-08-19: material-delta approval gate, 사람용 decision package와 opaque phrase 비의존 승인 UX를 추가했다.
 - 2026-07-15: read-only local view, information architecture, attention, policy trace, freshness, SSE/polling, approval workflow, security 운영 기준을 생성했다.
 - 2026-07-16: repository 정적 identity, five top tabs, tab별 product plan, refresh-stable interaction과 PatternFly-inspired local semantic design 기준을 추가했다.

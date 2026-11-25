@@ -4,7 +4,7 @@ title: context-loading-playbooks
 status: current
 owner: Codex
 created: 2026-05-16
-updated: 2026-07-29
+updated: 2026-11-26
 related_project: []
 related_task: []
 related_design:
@@ -25,7 +25,7 @@ tags:
 - Status: current
 - Owner: Codex
 - Created: 2026-05-16
-- Updated: 2026-07-29
+- Updated: 2026-11-26
 - Current Focus: reusable document harness에서 work type별 context loading rule을 고정한다.
 - Related Task:
 - Related Design: docs/architecture/control-plane.md; docs/architecture/retrieval-plane.md; docs/architecture/harness-language.md
@@ -265,7 +265,7 @@ Separate effective rules, proposals, assumptions, conflicts, and the exact human
 1. source authority, snapshot, freshness, security boundary
 2. canonical loop/policy/attention schema
 3. representative source fixtures and acceptance scenarios
-4. GET/SSE/polling runtime implementation
+4. snapshot export and standalone HTML runtime implementation
 5. optional approval broker only as a separately approved boundary
 
 ### Context Used Output
@@ -358,6 +358,7 @@ State the affected source revision, whether direct-read fallback was used, visib
 
 ## Change Log
 
+- 2026-11-26: View runtime 항목을 서버 polling/SSE 대신 snapshot export 기준으로 갱신했다.
 - 2026-05-16: reusable context loading playbooks created.
 - 2026-07-15: hybrid candidate search, direct source freshness rule, retrieval incident packet added.
 - 2026-07-15: execution resume and policy governance packets added; current checkpoint and exact effective rules replace broad chat/history loading.
