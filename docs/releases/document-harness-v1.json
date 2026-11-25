@@ -689,6 +689,38 @@
       "sourcePath": "runtime/document-harness-view/version.mjs",
       "targetPath": "runtime/document-harness-view/version.mjs",
       "profiles": ["view"]
+    },
+    {
+      "sourcePath": "docs/lib/harness-profile.mjs",
+      "targetPath": "docs/lib/harness-profile.mjs",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/lib/external-approval.mjs",
+      "targetPath": "docs/lib/external-approval.mjs",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/bin/validate-external-approval.sh",
+      "targetPath": "docs/bin/validate-external-approval.sh",
+      "profiles": ["core"],
+      "mode": "0755"
+    },
+    {
+      "sourcePath": "docs/_templates/external-authority-ref.json",
+      "targetPath": "docs/_templates/external-authority-ref.json",
+      "profiles": ["core"],
+      "artifactType": "template"
+    },
+    {
+      "sourcePath": "docs/schemas/external-authority-ref.schema.json",
+      "targetPath": "docs/schemas/external-authority-ref.schema.json",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/guide/external-orchestrator-integration.md",
+      "targetPath": "docs/guide/external-orchestrator-integration.md",
+      "profiles": ["core"]
     }
   ],
   "verification": {
@@ -764,7 +796,11 @@
       "docs/schemas/initiative-register.schema.json",
       "runtime/document-harness-view/bin/human-view",
       "runtime/document-harness-view/lib/runtime-state.mjs",
-      "runtime/document-harness-view/server.mjs"
+      "runtime/document-harness-view/server.mjs",
+      "docs/lib/harness-profile.mjs",
+      "docs/lib/external-approval.mjs",
+      "docs/bin/validate-external-approval.sh",
+      "docs/guide/external-orchestrator-integration.md"
     ],
     "requiredGateIds": [
       "view-doctor",

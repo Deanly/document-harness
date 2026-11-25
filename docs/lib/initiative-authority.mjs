@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyExternalAuthority } from "./external-approval.mjs";
 
 const SHA256_RE = /^[a-f0-9]{64}$/;
 const REVISION_RE = /^[a-f0-9]{40}$/;
@@ -164,6 +165,11 @@ function verifyHumanDecisionReceipt({
   const effective = captureRepositoryFile(repoRoot, effectiveRef, `${candidateId} effectiveRef`);
   if (receipt.effectiveSha256 !== effective.digest) {
     fail(`${label} effectiveSha256 does not match current bytes for ${effectiveRef}`);
+  }
+  try {
+    verifyExternalAuthority({ repoRoot, receipt, receiptRef, subjectId: candidateId });
+  } catch (error) {
+    fail(`${label} external approval check failed: ${error.message}`);
   }
   return { receipt, captured, effective };
 }

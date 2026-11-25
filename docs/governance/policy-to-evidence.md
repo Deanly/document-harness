@@ -6,7 +6,7 @@ domain: governance
 governance_role: governance-control
 owner:
 created: 2026-07-15
-updated: 2026-08-19
+updated: 2026-11-26
 retrieval_class:
   - domain-current
 context:
@@ -37,7 +37,7 @@ tags:
 - Governance Role: governance-control
 - Owner:
 - Created: 2026-07-15
-- Updated: 2026-07-15
+- Updated: 2026-11-26
 - Referenced By: docs/architecture/control-plane.md; docs/architecture/execution-loop-plane.md; docs/architecture/human-control-view-plane.md
 
 ## Context
@@ -182,6 +182,16 @@ Markdown에 `approved_by` 문자열을 쓰는 것만으로는 승인 권한을 �
 
 ID, hash, path, revision과 opaque token은 아래의 evidence/fence metadata로 제공하며 사람에게 의미 없는 문자열을 복사해 승인 의사로 발화하도록 요구하지 않습니다. 자연어 응답을 AI가 임의로 approval로 승격할 수는 없습니다. trusted UI, authenticated command 또는 downstream approval adapter가 사람이 본 decision package와 선택을 exact fence에 묶어 durable receipt로 기록해야 합니다.
 
+### External Orchestrator Approval Ledger
+
+외부 orchestrator(여러 AI 작업자를 조율하고 사람의 결재를 받는 시스템)가 사람 결재를 자체 원장에 기록하는 경우, 그 원장이 신뢰의 뿌리(root of trust)가 될 수 있습니다. 저장소의 JSON 영수증은 에이전트가 쓸 수 있는 파일이므로 원장과 연결되지 않으면 사람 결정을 증명하지 못합니다.
+
+- 연결 방법: human approval/decision receipt는 선택적 `externalAuthority`(`system`, `approvalId`, `decidedAt`, `decider`, `sourceDigest`)를 가집니다. 형식은 `docs/schemas/external-authority-ref.schema.json`, 조각 템플릿은 `docs/_templates/external-authority-ref.json`입니다.
+- 결속: `sourceDigest`는 영수증이 승인하는 exact bytes(`effectiveSha256`, `documentSha256` 또는 `subjectSha256`)와 같아야 하고 `decider`는 `decidedBy.identifier`와 같아야 합니다.
+- 확인: `document-harness.yaml`의 `orchestrator.external_approval.verify_command`가 설정되면 `docs/lib/external-approval.mjs`와 모든 `docs/lib/*-authority.mjs`, Board projection, `validate-external-approval.sh`가 그 명령에 JSON 요청을 보내 원장의 확인을 받습니다. 참조 누락, 명령 실행 실패, 시간 초과, `confirmed`가 아닌 응답, 필드 불일치는 모두 fail closed 합니다.
+- 기본값: 명령이 설정되지 않으면 기존 동작 그대로이며 `externalAuthority`가 있으면 형식과 결속만 검사합니다. `enforce_from` 이전에 결정되고 참조가 없는 기존 영수증만 grandfather됩니다.
+- 경계: 원장 확인은 "그 사람이 그 bytes를 승인했다"는 사실을 증명할 뿐 정책·지침·추진안·도메인 권위를 새로 만들거나 넓히지 않습니다. 원장에서 결재된 내용이라도 저장소 영수증의 candidate, source fence, effective ref 검사를 모두 통과해야 합니다. orchestrator의 조율 역할(PM 등)이 남긴 기록은 사람 결재가 아니므로 `externalAuthority`가 될 수 없습니다.
+
 ## Versioning Contract
 
 - `content_revision`: exact commit/hash이며 어떤 수정에서도 바뀝니다.
@@ -290,5 +300,6 @@ view의 AI summary는 설명을 돕지만 approval state와 effective rule은 so
 
 ## Change Log
 
+- 2026-11-26: 외부 orchestrator 승인 원장을 신뢰의 뿌리로 쓰는 선택적 `externalAuthority` 참조와 fail-closed 확인 계약을 추가했다.
 - 2026-08-19: 기존 결정 재사용, bounded agent discretion, material-delta approval trigger와 human-readable decision package를 추가하고 opaque 승인 문구 복사를 금지했다.
 - 2026-07-15: human policy, AI proposal, approval, standard, exception, policy-to-evidence traceability contract를 추가했다.

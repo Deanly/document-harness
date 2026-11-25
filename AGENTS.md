@@ -85,6 +85,7 @@ Run these after harness changes:
 ./docs/bin/validate-domain-supervision.sh --all
 ./docs/bin/validate-execution-loop.sh --all
 ./docs/bin/validate-closeout.sh --all
+./docs/bin/validate-external-approval.sh --all
 git diff --check
 ```
 

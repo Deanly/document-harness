@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { lstat, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyExternalAuthority } from "./external-approval.mjs";
 
 const PRIVATE_PATH = /(?:^|\/)(?:\.git|\.env(?:\.[^/]*)?|secrets?|credentials?|private[-_.]?keys?)(?:\/|$)/i;
 
@@ -137,10 +138,14 @@ export async function validateDomainDesignAuthority({ root, documentPath }) {
         && delegation.decidedBy.identifier.trim() !== ""
         && !Number.isNaN(Date.parse(delegation.decidedAt ?? ""));
       if (!delegated) throw new Error(`delegated AI authority는 식별 가능한 human의 routine 위임 receipt가 필요합니다: ${delegationPath}`);
+      verifyExternalAuthority({ repoRoot: resolvedRoot, receipt: delegation, receiptRef: delegationPath, subjectId: delegation.receiptId });
     }
     authorityMode = receipt.authorityMode;
   } else if (actorKind !== "human") {
     throw new Error(`schemaVersion 1 domain design approval은 human actor만 허용합니다: ${receiptPath}`);
+  }
+  if (actorKind === "human" || receipt.externalAuthority !== undefined) {
+    verifyExternalAuthority({ repoRoot: resolvedRoot, receipt, receiptRef: receiptPath, subjectId: documentPath });
   }
   return {
     documentRef: documentPath,

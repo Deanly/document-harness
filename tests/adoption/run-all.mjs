@@ -108,6 +108,7 @@ function inventoryGate(adoptionTests, viewTests) {
     "docs/schemas/apply-receipt.schema.json",
     "docs/schemas/domain-supervision-decision-receipt.schema.json",
     "docs/schemas/domain-supervision-review.schema.json",
+    "docs/schemas/external-authority-ref.schema.json",
     "docs/schemas/governance-catalog.schema.json",
     "docs/schemas/harness-installation-lock.schema.json",
     "docs/schemas/human-policy-decision-receipt.schema.json",
@@ -195,6 +196,7 @@ gates.push(commandGate("harness-adoption", "./docs/bin/validate-harness-adoption
 gates.push(commandGate("document-retrieval", "./docs/bin/validate-doc-retrieval.sh"));
 gates.push(commandGate("execution-loop", "./docs/bin/validate-execution-loop.sh", ["--all"]));
 gates.push(commandGate("closeout", "./docs/bin/validate-closeout.sh", ["--all"]));
+gates.push(commandGate("external-approval", "./docs/bin/validate-external-approval.sh", ["--all"]));
 gates.push(commandGate("git-diff-check", "git", ["diff", "--check"]));
 
 const failed = gates.filter(({ result }) => result !== "passed");

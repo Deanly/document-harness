@@ -19,6 +19,7 @@
     "reason"
   ],
   "properties": {
+    "externalAuthority": { "$ref": "external-authority-ref.schema.json" },
     "schemaVersion": { "const": 1 },
     "kind": { "const": "human-presentation-review" },
     "receiptId": { "type": "string", "minLength": 1 },

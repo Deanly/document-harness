@@ -6,6 +6,7 @@ import { lstat, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateDomainDesignAuthority } from "./domain-design-authority.mjs";
+import { verifyExternalAuthority } from "./external-approval.mjs";
 
 const PRIVATE_PATH = /(?:^|\/)(?:\.git|\.env(?:\.[^/]*)?|secrets?|credentials?|private[-_.]?keys?)(?:\/|$)/i;
 const SUBJECT_PATH = /^docs\/(projects|tasks|qa)\/[^/]+\.md$/;
@@ -171,6 +172,7 @@ async function validateDecision({ root, decisionPath, decisionBytes, reviewPath,
     if (Date.parse(decision.expiresAt) <= Date.parse(decision.decidedAt)) throw new Error("temporary domain deviation expiresAt은 결정 시각 이후여야 합니다.");
     if (Date.parse(decision.expiresAt) <= Date.now()) throw new Error("temporary domain deviation이 만료되었습니다. 모델과 구현을 재정렬하고 새 supervision review를 발행해야 합니다.");
   }
+  verifyExternalAuthority({ repoRoot: root, receipt: decision, receiptRef: decisionPath, subjectId: subjectPath });
   return { ...decision, selectedOption: selected };
 }
 

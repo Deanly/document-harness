@@ -10,6 +10,7 @@
       "additionalProperties": false,
       "required": ["schemaVersion", "kind", "receiptId", "decision", "documentRef", "documentSha256", "modelRevision", "boundedContext", "decidedBy", "decidedAt", "reason"],
       "properties": {
+        "externalAuthority": { "$ref": "external-authority-ref.schema.json" },
         "$schema": { "type": "string" },
         "schemaVersion": { "const": 1 },
         "kind": { "const": "domain-design-approval" },
@@ -30,6 +31,7 @@
       "additionalProperties": false,
       "required": ["schemaVersion", "kind", "receiptId", "decision", "documentRef", "documentSha256", "modelRevision", "boundedContext", "authorityMode", "decisionTier", "modelingLevel", "decidedBy", "decidedAt", "reason", "evidenceRefs", "challengeSummary"],
       "properties": {
+        "externalAuthority": { "$ref": "external-authority-ref.schema.json" },
         "$schema": { "type": "string" },
         "schemaVersion": { "const": 2 },
         "kind": { "const": "domain-design-approval" },
@@ -82,6 +84,7 @@
       "additionalProperties": false,
       "required": ["actorKind", "identifier"],
       "properties": {
+        "externalAuthority": { "$ref": "external-authority-ref.schema.json" },
         "actorKind": { "const": "human" },
         "identifier": { "type": "string", "minLength": 1 }
       }

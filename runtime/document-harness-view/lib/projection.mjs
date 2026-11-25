@@ -7,6 +7,7 @@ import {
   validateHumanPresentationReceipt
 } from "../../../docs/lib/human-presentation-authority.mjs";
 import { validateDomainSupervision } from "../../../docs/lib/domain-supervision-authority.mjs";
+import { verifyExternalAuthority } from "../../../docs/lib/external-approval.mjs";
 import { REFERENCE_VIEW_VERSION } from "../version.mjs";
 
 export const VIEW_RUNTIME_CONTRACT = Object.freeze({
@@ -668,6 +669,7 @@ async function verifyApprovedItemEvidence(repoRoot, item, evidenceState) {
   const [sourceRevision] = sourceRevisions;
   const decision = parseCapturedJson(decisionReceipt, `${item.id} human decision receipt`);
   assertHumanDecisionReceipt(decision, item, sourceRevision, effective.digest);
+  verifyExternalAuthority({ repoRoot, receipt: decision, receiptRef: item.decisionReceiptRef, subjectId: item.id });
   return [
     { label: "effective governance ref", relativePath: item.effectiveRef, fence: effective.fence },
     { label: "human decision receipt", relativePath: item.decisionReceiptRef, fence: decisionReceipt.fence }

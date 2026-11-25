@@ -1,0 +1,9 @@
+{
+  "externalAuthority": {
+    "system": "{{ORCHESTRATOR_SYSTEM}}",
+    "approvalId": "{{EXTERNAL_APPROVAL_ID}}",
+    "decidedAt": "{{RFC3339_TIMESTAMP_FROM_LEDGER}}",
+    "decider": "{{SAME_AS_DECIDED_BY_IDENTIFIER}}",
+    "sourceDigest": "sha256:{{APPROVED_SUBJECT_SHA256}}"
+  }
+}

@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { lstat, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyExternalAuthority } from "./external-approval.mjs";
 
 const PRIVATE_PATH = /(?:^|\/)(?:\.git|\.env(?:\.[^/]*)?|secrets?|credentials?|private[-_.]?keys?)(?:\/|$)/i;
 const ALLOWED_STATUS = new Set(["missing", "review_requested", "ready"]);
@@ -149,6 +150,7 @@ export async function validateHumanPresentationAuthority({ root, documentPath, e
     subjectId: document.bounded_context_id,
     expectedLocale
   });
+  verifyExternalAuthority({ repoRoot: resolvedRoot, receipt, receiptRef: document.presentation_ref, subjectId: document.bounded_context_id ?? documentPath });
   return { ...result, receiptRef: document.presentation_ref, documentRef: documentPath };
 }
 

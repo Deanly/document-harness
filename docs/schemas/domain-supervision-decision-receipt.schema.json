@@ -21,6 +21,7 @@
     "decidedAt"
   ],
   "properties": {
+    "externalAuthority": { "$ref": "external-authority-ref.schema.json" },
     "$schema": { "type": "string" },
     "schemaVersion": { "const": 1 },
     "kind": { "const": "domain-supervision-decision" },

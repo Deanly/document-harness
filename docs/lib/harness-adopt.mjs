@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifyInitiativeAuthority } from "./initiative-authority.mjs";
+import { verifyExternalAuthority } from "./external-approval.mjs";
 
 export const SCHEMA_VERSION = 1;
 export const INSTALLATION_LOCK_PATH = "docs/_indexes/harness-installation.yaml";
@@ -2656,6 +2657,7 @@ function readHumanDecision(root, reference, expectedSourceRevision) {
       !Array.isArray(decision?.sourceFence?.sourceHashes) || decision.sourceFence.sourceHashes.length === 0 ||
       !decision.sourceFence.sourceHashes.every((digest) => /^[a-f0-9]{64}$/.test(digest))
     ) return null;
+    verifyExternalAuthority({ repoRoot: root, receipt: decision, receiptRef: reference, subjectId: decision.candidateId });
     return decision;
   } catch {
     return null;

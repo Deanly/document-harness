@@ -58,3 +58,15 @@ adoption:
   default_mode: plan
   preserve_dirty_worktree: true
   overwrite_project_owned: false
+# Optional external orchestrator binding. With enabled: false (the default) the
+# harness keeps its standalone behavior. See
+# docs/guide/external-orchestrator-integration.md before enabling it.
+orchestrator:
+  enabled: false
+  system: ""
+  external_approval:
+    # argv list; the command receives one JSON request on stdin and must print
+    # a JSON confirmation. Empty keeps repository receipts self-contained.
+    verify_command: []
+    timeout_seconds: 30
+    enforce_from: ""

@@ -101,6 +101,7 @@ test("all lifecycle schemas, release manifest, and adoption templates are valid 
     "domain-design-approval-receipt.schema.json",
     "domain-supervision-decision-receipt.schema.json",
     "domain-supervision-review.schema.json",
+    "external-authority-ref.schema.json",
     "governance-catalog.schema.json",
     "harness-installation-lock.schema.json",
     "human-policy-decision-receipt.schema.json",

@@ -6,6 +6,7 @@
   "additionalProperties": false,
   "required": ["schemaVersion", "decisionId", "candidateId", "decision", "decidedBy", "decidedAt", "sourceFence", "effectiveRef", "effectiveSha256"],
   "properties": {
+    "externalAuthority": { "$ref": "external-authority-ref.schema.json" },
     "schemaVersion": { "const": 1 },
     "decisionId": { "type": "string", "minLength": 1 },
     "candidateId": { "type": "string", "minLength": 1 },

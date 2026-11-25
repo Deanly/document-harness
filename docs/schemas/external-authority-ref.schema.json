@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://document-harness.local/schemas/external-authority-ref.schema.json",
+  "title": "External Orchestrator Authority Reference",
+  "description": "Optional link from a repository approval/decision receipt to the approval record in an external orchestrator ledger. When document-harness.yaml configures orchestrator.external_approval.verify_command, the configured command must confirm every field or the receipt fails closed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["system", "approvalId", "decidedAt", "decider", "sourceDigest"],
+  "properties": {
+    "system": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$", "description": "Must equal orchestrator.system in document-harness.yaml." },
+    "approvalId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,255}$" },
+    "decidedAt": { "type": "string", "format": "date-time" },
+    "decider": { "type": "string", "minLength": 1, "description": "Must equal the receipt decidedBy.identifier." },
+    "sourceDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$", "description": "Digest of the approved bytes; must equal the receipt effectiveSha256, documentSha256, or subjectSha256 when the receipt binds one." }
+  }
+}
