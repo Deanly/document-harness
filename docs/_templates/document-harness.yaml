@@ -64,6 +64,15 @@ adoption:
 orchestrator:
   enabled: false
   system: ""
+  # Surfaces the orchestrator may own instead of duplicating them in
+  # task/checkpoint documents. goal, scope, acceptance, domain_authority,
+  # governance, and evidence always stay harness-owned.
+  surface_owners:
+    progress_state: harness
+    wbs_progress: harness
+    decision_log: harness
+    current_status: harness
+    budget: harness
   external_approval:
     # argv list; the command receives one JSON request on stdin and must print
     # a JSON confirmation. Empty keeps repository receipts self-contained.

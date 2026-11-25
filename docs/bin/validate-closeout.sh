@@ -7,6 +7,31 @@ EXECUTION_VALIDATOR="$ROOT_DIR/bin/validate-execution-loop.sh"
 DOMAIN_LINEAGE_VALIDATOR="$ROOT_DIR/bin/validate-domain-lineage.sh"
 DOMAIN_SUPERVISION_VALIDATOR="$ROOT_DIR/bin/validate-domain-supervision.sh"
 INITIATIVE_AUTHORITY_VALIDATOR="$ROOT_DIR/lib/initiative-authority.mjs"
+HARNESS_PROFILE_LIB="$ROOT_DIR/lib/harness-profile.mjs"
+
+# Surface ownership from document-harness.yaml (defaults: everything harness-owned).
+HP_ORCHESTRATOR_SYSTEM=""
+HP_OWNER_WBS_PROGRESS="harness"
+HP_OWNER_DECISION_LOG="harness"
+HP_OWNER_PROGRESS_STATE="harness"
+HP_OWNER_CURRENT_STATUS="harness"
+load_harness_profile() {
+  local line
+  local profile_env
+  if ! profile_env="$(node "$HARNESS_PROFILE_LIB" --root "$(dirname "$ROOT_DIR")" env)"; then
+    echo "error: document-harness.yaml orchestrator profile is invalid" >&2
+    exit 1
+  fi
+  while IFS= read -r line; do
+    case "$line" in
+      HP_ORCHESTRATOR_SYSTEM=*) HP_ORCHESTRATOR_SYSTEM="${line#*=}" ;;
+      HP_OWNER_WBS_PROGRESS=*) HP_OWNER_WBS_PROGRESS="${line#*=}" ;;
+      HP_OWNER_DECISION_LOG=*) HP_OWNER_DECISION_LOG="${line#*=}" ;;
+      HP_OWNER_PROGRESS_STATE=*) HP_OWNER_PROGRESS_STATE="${line#*=}" ;;
+      HP_OWNER_CURRENT_STATUS=*) HP_OWNER_CURRENT_STATUS="${line#*=}" ;;
+    esac
+  done <<< "$profile_env"
+}
 
 usage() {
   cat <<'EOF'
@@ -28,6 +53,10 @@ Rules:
   - execution_contract v1 tasks must also satisfy checkpoint, loop_state, attention, and receipt barriers.
   - Active/current domain contract v2 work must carry an exact-byte AI Domain Expert supervision review.
   - Closeout refuses unresolved domain decisions/conflicts; only aligned delivery or a human-accepted expiring temporary deviation may pass.
+  - Orchestrator-owned surfaces (document-harness.yaml orchestrator.surface_owners) may replace the WBS,
+    Overall Progress, Attention And Decision Log, or Execution Loop table with one
+    `- Orchestrator Ref: <system>:<locator>` line; harness-owned surfaces must keep the table.
+  - Optional orchestrator_task_id (<system>:<id>) and issue_key must mirror their visible bullets.
 EOF
 }
 
@@ -555,7 +584,12 @@ validate_file() {
     validate_task_governance_lineage "$file" || return 1
   fi
 
-  awk -v path="$file" '
+  awk -v path="$file" \
+    -v orch_system="$HP_ORCHESTRATOR_SYSTEM" \
+    -v owner_wbs="$HP_OWNER_WBS_PROGRESS" \
+    -v owner_decision="$HP_OWNER_DECISION_LOG" \
+    -v owner_progress="$HP_OWNER_PROGRESS_STATE" \
+    -v owner_status="$HP_OWNER_CURRENT_STATUS" '
     function trim(s) {
       sub(/^[[:space:]]+/, "", s)
       sub(/[[:space:]]+$/, "", s)
@@ -624,8 +658,33 @@ validate_file() {
           fm_initiative_relation = value
         } else if (key == "related_project") {
           fm_related_project = value
+        } else if (key == "orchestrator_task_id") {
+          fm_orchestrator_task_id = value
+          fm_orchestrator_task_id_seen = 1
+        } else if (key == "issue_key") {
+          fm_issue_key = value
+          fm_issue_key_seen = 1
+        } else if (key == "current_focus") {
+          fm_current_focus = value
         }
       }
+      next
+    }
+
+    /^- Orchestrator Task ID:/ {
+      orchestrator_task_id = trim(substr($0, length("- Orchestrator Task ID:") + 1))
+      orchestrator_task_id_seen = 1
+      next
+    }
+
+    /^- Issue Key:/ {
+      issue_key = trim(substr($0, length("- Issue Key:") + 1))
+      issue_key_seen = 1
+      next
+    }
+
+    section != "" && /^- Orchestrator Ref:/ {
+      orch_refs[section] = trim(substr($0, length("- Orchestrator Ref:") + 1))
       next
     }
 
@@ -1012,7 +1071,59 @@ validate_file() {
         }
       }
 
-      if (doc_status == "done" || doc_status == "closed") {
+      owners["## WBS"] = owner_wbs
+      owners["## Overall Progress"] = owner_wbs
+      owners["## Attention And Decision Log"] = owner_decision
+      owners["## Execution Loop"] = owner_progress
+      surface_names["## WBS"] = "wbs_progress"
+      surface_names["## Overall Progress"] = "wbs_progress"
+      surface_names["## Attention And Decision Log"] = "decision_log"
+      surface_names["## Execution Loop"] = "progress_state"
+      for (ref_section in orch_refs) {
+        ref_value = orch_refs[ref_section]
+        if (!(ref_section in owners)) {
+          push_error("Orchestrator Ref is not allowed in harness-owned section " ref_section)
+          continue
+        }
+        if (owners[ref_section] != "orchestrator") {
+          push_error(ref_section " is harness-owned (" surface_names[ref_section] "); declare orchestrator.surface_owners." surface_names[ref_section] ": orchestrator before replacing it with an Orchestrator Ref")
+          continue
+        }
+        if (ref_value !~ /^[a-z0-9][a-z0-9._-]*:[A-Za-z0-9][A-Za-z0-9._:\/@+#-]*$/) {
+          push_error("Orchestrator Ref in " ref_section " must be <system>:<locator>: " ref_value)
+        } else if (substr(ref_value, 1, length(orch_system) + 1) != orch_system ":") {
+          push_error("Orchestrator Ref in " ref_section " must use configured orchestrator system " orch_system ": " ref_value)
+        }
+        if (ref_section == "## WBS" && wbs_count > 0) {
+          push_error("WBS duplicates an orchestrator-owned ledger: remove the table rows when using Orchestrator Ref")
+        }
+      }
+      if (fm_current_focus ~ /^orchestrator-ref:/ && owner_status != "orchestrator") {
+        push_error("current_focus is harness-owned (current_status); declare orchestrator.surface_owners.current_status: orchestrator before using an orchestrator-ref")
+      }
+
+      if (fm_orchestrator_task_id_seen || orchestrator_task_id_seen) {
+        if (fm_orchestrator_task_id != orchestrator_task_id) {
+          push_error("frontmatter orchestrator_task_id does not match visible metadata: " fm_orchestrator_task_id " != " orchestrator_task_id)
+        }
+        if (fm_orchestrator_task_id != "") {
+          if (orch_system == "") {
+            push_error("orchestrator_task_id requires orchestrator.enabled with orchestrator.system in document-harness.yaml")
+          } else if (fm_orchestrator_task_id !~ /^[a-z0-9][a-z0-9._-]*:[A-Za-z0-9][A-Za-z0-9._:\/@+#-]*$/ || substr(fm_orchestrator_task_id, 1, length(orch_system) + 1) != orch_system ":") {
+            push_error("orchestrator_task_id must be " orch_system ":<id>: " fm_orchestrator_task_id)
+          }
+        }
+      }
+      if (fm_issue_key_seen || issue_key_seen) {
+        if (fm_issue_key != issue_key) {
+          push_error("frontmatter issue_key does not match visible metadata: " fm_issue_key " != " issue_key)
+        }
+        if (fm_issue_key != "" && fm_issue_key !~ /^[A-Za-z0-9][A-Za-z0-9._:\/#-]*$/) {
+          push_error("issue_key must be a safe tracker key: " fm_issue_key)
+        }
+      }
+
+      if ((doc_status == "done" || doc_status == "closed") && !("## WBS" in orch_refs)) {
         for (i = 1; i <= wbs_count; i++) {
           if (wbs_statuses[i] ~ /^(Todo|In Progress|Pending|Blocked)$/) {
             push_error("terminal doc cannot keep unresolved WBS item " wbs_ids[i] " with status " wbs_statuses[i])
@@ -1040,6 +1151,7 @@ is_task_doc() {
 }
 
 TARGETS=()
+load_harness_profile
 
 if [[ $# -eq 0 ]]; then
   collect_default_targets

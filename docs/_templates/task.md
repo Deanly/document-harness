@@ -21,6 +21,8 @@ document_issuance_ref: {{DOCUMENT_ISSUANCE_REF}}
 document_bridge_ref: {{DOCUMENT_BRIDGE_REF}}
 document_issuance_receipt: {{DOCUMENT_ISSUANCE_RECEIPT}}
 delivery_branch: {{DELIVERY_BRANCH}}
+orchestrator_task_id:
+issue_key:
 policy_refs: []
 normative_refs: []
 exception_refs: []
@@ -62,6 +64,8 @@ tags:
 - Document Bridge Ref: {{DOCUMENT_BRIDGE_REF}}
 - Document Issuance Receipt: {{DOCUMENT_ISSUANCE_RECEIPT}}
 - Delivery Branch: {{DELIVERY_BRANCH}}
+- Orchestrator Task ID:
+- Issue Key:
 - Domain Contract: v2
 - Domain Impact: required
 - Domain Impact Reason:
@@ -164,6 +168,8 @@ tags:
 
 ## WBS
 
+`document-harness.yaml`이 `orchestrator.surface_owners.wbs_progress: orchestrator`를 선언하면 아래 표 대신 `- Orchestrator Ref: <system>:<locator>` 한 줄로 orchestrator의 마일스톤·WBS를 가리킬 수 있습니다. 이때 진행률 완료 판정은 orchestrator가 소유하며, 표와 참조를 함께 두어 이중 원장을 만들지 않습니다. 하네스 소유이면 표를 유지합니다.
+
 Superpowers 실행 계획이 필요하면 해당 계획 ref와 각 검증 가능한 단계의 산출물·검사를 아래 `W#` 마일스톤에 연결합니다. 현재 task/checkpoint가 의도 확인, 설계 결정, 계획 실행, 완료 검증 중 어디까지 근거로 닫혔는지 기록합니다.
 
 | ID | Work Item | Status | Progress | Notes |
@@ -191,6 +197,8 @@ Superpowers 실행 계획이 필요하면 해당 계획 ref와 각 검증 가능
 | Open attention / risk | |
 
 ## Attention And Decision Log
+
+`decision_log`가 orchestrator 소유이면 이 표 대신 `- Orchestrator Ref: <system>:<locator>`를 둘 수 있습니다. 사람 결재 영수증과 Goal Verification evidence는 계속 하네스가 소유합니다.
 
 | Receipt / Request ID | Kind | Status | Revision Fence | Decision / Requested Response | Recorded By / At |
 | --- | --- | --- | --- | --- | --- |

@@ -276,10 +276,31 @@ function main(argv) {
     process.stdout.write(`${typeof value === "string" ? value : JSON.stringify(value)}\n`);
   } else if (command === "json") {
     process.stdout.write(`${JSON.stringify(profile, null, 2)}\n`);
+  } else if (command === "env") {
+    // Shell-safe KEY=value lines for bash validators. Every value is already
+    // restricted to identifier characters by resolveProfile().
+    const owners = profile.orchestrator.surfaceOwners;
+    const lines = {
+      HP_PRESENT: profile.present,
+      HP_ORCHESTRATOR_ENABLED: profile.orchestrator.enabled,
+      HP_ORCHESTRATOR_SYSTEM: profile.orchestrator.system,
+      HP_OWNER_PROGRESS_STATE: owners.progress_state,
+      HP_OWNER_WBS_PROGRESS: owners.wbs_progress,
+      HP_OWNER_DECISION_LOG: owners.decision_log,
+      HP_OWNER_CURRENT_STATUS: owners.current_status,
+      HP_OWNER_BUDGET: owners.budget,
+      HP_EXTERNAL_APPROVAL: profile.orchestrator.externalApproval.enabled,
+      HP_NUMBERING_MODE: profile.orchestrator.numbering.mode,
+      HP_CHECKPOINT_LAYOUT: profile.orchestrator.checkpointLayout,
+      HP_BUDGET_MODE: profile.executionLoop.budgetMode,
+      HP_METHOD_PROVIDER: profile.method.provider,
+      HP_METHOD_ON_UNAVAILABLE: profile.method.onUnavailable,
+    };
+    process.stdout.write(Object.entries(lines).map(([key, value]) => `${key}=${value}`).join("\n") + "\n");
   } else if (command === "check") {
     process.stdout.write(`Validated ${profile.present ? PROFILE_FILE : "default harness profile (no document-harness.yaml)"}.\n`);
   } else {
-    fail("usage: harness-profile.mjs [--root <repository>] <check|json|get <key>>");
+    fail("usage: harness-profile.mjs [--root <repository>] <check|json|env|get <key>>");
   }
 }
 

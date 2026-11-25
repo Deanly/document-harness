@@ -5,7 +5,7 @@ status: current
 domain: execution
 owner: Codex
 created: 2026-07-15
-updated: 2026-08-19
+updated: 2026-11-26
 retrieval_class:
   - domain-current
 context:
@@ -36,7 +36,7 @@ tags:
 - Domain: execution
 - Owner: Codex
 - Created: 2026-07-15
-- Updated: 2026-08-01
+- Updated: 2026-11-26
 - Referenced By:
   - `docs/EXECUTE.md`
   - `docs/guide/execution-loop-operations.md`
@@ -250,6 +250,26 @@ recorded_at: "2026-07-15T15:00:00+09:00"
 - 실행 가능한 non-terminal state는 iteration/time budget이 남아 있어야 합니다. limit에 도달한 미완료 attempt는 `stopped / BUDGET_EXCEEDED`이고, 마지막 허용 action에서 barrier를 완료한 `succeeded`만 limit과 공존할 수 있습니다.
 - 다음 실행이 goal, constraint, 마지막 valid evidence, 다음 actor/action, resume condition을 복구하지 못하면 checkpoint가 불완전합니다.
 
+## Orchestrator-Owned Surfaces
+
+외부 orchestrator가 진행 상태를 관리하면 같은 사실을 task/checkpoint와 orchestrator DB에 이중으로 기록하지 않도록 `document-harness.yaml`의 `orchestrator.surface_owners`로 surface별 소유자를 선언합니다. 기본값은 모두 `harness`이며 `orchestrator.enabled: false`이면 선언은 무시됩니다.
+
+| Surface | Orchestrator 소유 가능 | 하네스 표현 | 참조 형식 |
+| --- | --- | --- | --- |
+| `progress_state` | 예 | checkpoint `current_hypothesis`, `last_action`, `next_action`; task `## Execution Loop` 표 | `orchestrator-ref:<system>:<locator>` / `- Orchestrator Ref: <system>:<locator>` |
+| `wbs_progress` | 예 | task `## WBS`, `## Overall Progress` | `- Orchestrator Ref: <system>:<locator>` |
+| `decision_log` | 예 | task `## Attention And Decision Log` | `- Orchestrator Ref: <system>:<locator>` |
+| `current_status` | 예 | task `current_focus` | `orchestrator-ref:<system>:<locator>` |
+| `budget` | 예 | checkpoint `budget` (예산 모드 참조) | `execution_loop.budget_mode` |
+| `goal`, `scope`, `acceptance` | 아니오 | Goal Inventory, Scope, Completion Criteria | 없음 |
+| `domain_authority`, `governance` | 아니오 | `docs/design/`, 정책·지침·추진안과 영수증 | 없음 |
+| `evidence` | 아니오 | Goal Verification, checkpoint `evidence`/`receipts`/`attention`, `loop_state`, `resume_when` | 없음 |
+
+- 하네스 소유 surface를 위임하는 설정은 `docs/lib/harness-profile.mjs`가 거부합니다.
+- 소유자가 하네스인데 참조를 쓰거나, 참조의 system이 `orchestrator.system`과 다르거나, 참조와 WBS 표를 함께 두면 `validate-closeout.sh`·`validate-execution-loop.sh`가 실패합니다.
+- WBS가 orchestrator 소유이면 하네스 closeout은 WBS 행 상태 대신 Goal Verification evidence로 완료를 판정하고, 마일스톤 완료 판정은 orchestrator가 책임집니다.
+- task frontmatter의 선택적 `orchestrator_task_id`(`<system>:<id>`)와 `issue_key`는 하네스 `T####`, orchestrator 작업 ID, 이슈 트래커 키를 연결하며 첫 화면 bullet과 같아야 합니다.
+
 ## Evidence And Decision Receipt Contract
 
 receipt는 view notification이나 chat response가 아니라 durable provenance record입니다.
@@ -418,6 +438,7 @@ approval_fence:
 
 ## Change Log
 
+- 2026-11-26: 외부 orchestrator가 진행 상태·WBS·결정 로그·현재 현황·예산을 소유할 수 있는 surface ownership 계약과 외부 식별자 연결을 추가했다.
 - 2026-08-19: decision economy, human-readable approval package, material-delta gate와 최소 action 범위 차단을 추가했다.
 - 2026-07-15: execution checkpoint, receipt provenance, derived local view, attention, approval fence, policy-to-task trace 계약을 생성했다.
 - 2026-07-15: projector, API/SSE, freshness, view security/runtime/observability 책임을 human-control-view-plane으로 분리했다.

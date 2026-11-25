@@ -79,6 +79,8 @@ AI가 만든 proposal이나 approval 문자열은 effective policy 또는 human 
 
 ## Current Hypothesis
 
+`document-harness.yaml`이 `orchestrator.surface_owners.progress_state: orchestrator`를 선언하면 frontmatter `current_hypothesis`, `last_action`, `next_action`은 복제 대신 `orchestrator-ref:<system>:<locator>`로 orchestrator의 현재 현황을 가리킬 수 있습니다. `loop_state`, `resume_when`, attention, evidence, receipts는 하네스 소유이므로 참조로 바꾸지 않습니다.
+
 아직 설정되지 않았습니다.
 
 ## Last Action

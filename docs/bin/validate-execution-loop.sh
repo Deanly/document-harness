@@ -16,6 +16,18 @@ EXECUTION_POLICY="$DOCS_DIR/_indexes/execution-loop-policy.yaml"
 INSTALLATION_LOCK="$DOCS_DIR/_indexes/harness-installation.yaml"
 INITIATIVE_AUTHORITY_VALIDATOR="$DOCS_DIR/lib/initiative-authority.mjs"
 DOMAIN_SUPERVISION_VALIDATOR="$DOCS_DIR/bin/validate-domain-supervision.sh"
+HARNESS_PROFILE_LIB="$DOCS_DIR/lib/harness-profile.mjs"
+
+# Optional external-orchestrator settings from document-harness.yaml. Defaults
+# keep the standalone contract: harness-owned surfaces, single checkpoint file,
+# enforced budget.
+HP_ORCHESTRATOR_ENABLED="false"
+HP_ORCHESTRATOR_SYSTEM=""
+HP_OWNER_PROGRESS_STATE="harness"
+HP_OWNER_CURRENT_STATUS="harness"
+HP_OWNER_BUDGET="harness"
+HP_BUDGET_MODE="enforced"
+HP_CHECKPOINT_LAYOUT="single"
 
 error_count=0
 
@@ -40,6 +52,51 @@ EOF
 error() {
   echo "error: $*" >&2
   error_count=$((error_count + 1))
+}
+
+load_harness_profile() {
+  local line
+  local profile_env
+  if ! profile_env="$(node "$HARNESS_PROFILE_LIB" --root "$REPO_ROOT" env 2>&1)"; then
+    error "document-harness.yaml orchestrator profile is invalid: $profile_env"
+    return
+  fi
+  while IFS= read -r line; do
+    case "$line" in
+      HP_ORCHESTRATOR_ENABLED=*) HP_ORCHESTRATOR_ENABLED="${line#*=}" ;;
+      HP_ORCHESTRATOR_SYSTEM=*) HP_ORCHESTRATOR_SYSTEM="${line#*=}" ;;
+      HP_OWNER_PROGRESS_STATE=*) HP_OWNER_PROGRESS_STATE="${line#*=}" ;;
+      HP_OWNER_CURRENT_STATUS=*) HP_OWNER_CURRENT_STATUS="${line#*=}" ;;
+      HP_OWNER_BUDGET=*) HP_OWNER_BUDGET="${line#*=}" ;;
+      HP_BUDGET_MODE=*) HP_BUDGET_MODE="${line#*=}" ;;
+      HP_CHECKPOINT_LAYOUT=*) HP_CHECKPOINT_LAYOUT="${line#*=}" ;;
+    esac
+  done <<< "$profile_env"
+}
+
+# Values of orchestrator-owned checkpoint/task fields may be replaced by
+# `orchestrator-ref:<system>:<locator>` when the surface owner allows it.
+validate_orchestrator_ref_value() {
+  local value="$1"
+  local surface="$2"
+  local owner="$3"
+  local label="$4"
+
+  [[ "$value" == orchestrator-ref:* ]] || return 0
+  if [[ "$owner" != "orchestrator" ]]; then
+    case "$surface" in
+      progress_state|current_status|wbs_progress|decision_log|budget)
+        error "$label uses an orchestrator-ref but $surface is harness-owned (set orchestrator.surface_owners.$surface: orchestrator)" ;;
+      *)
+        error "$label uses an orchestrator-ref but $surface is always harness-owned" ;;
+    esac
+    return
+  fi
+  if [[ ! "$value" =~ ^orchestrator-ref:[a-z0-9][a-z0-9._-]*:[A-Za-z0-9][A-Za-z0-9._:/@+#-]*$ ]]; then
+    error "$label orchestrator-ref must be orchestrator-ref:<system>:<locator>: $value"
+  elif [[ "$value" != "orchestrator-ref:${HP_ORCHESTRATOR_SYSTEM}:"* ]]; then
+    error "$label orchestrator-ref must use configured orchestrator system ${HP_ORCHESTRATOR_SYSTEM:-<none>}: $value"
+  fi
 }
 
 require_file() {
@@ -758,6 +815,12 @@ validate_checkpoint() {
     value="$(frontmatter_scalar "$file" "$key")"
     [[ -n "$value" ]] || error "$key must be non-empty: ${file#$REPO_ROOT/}"
   done
+  for key in current_hypothesis last_action next_action; do
+    validate_orchestrator_ref_value "$(frontmatter_scalar "$file" "$key")" progress_state "$HP_OWNER_PROGRESS_STATE" \
+      "checkpoint $key in ${file#$REPO_ROOT/}"
+  done
+  validate_orchestrator_ref_value "$(frontmatter_scalar "$file" resume_when)" resume_condition harness \
+    "checkpoint resume_when in ${file#$REPO_ROOT/}"
 
   task_id="$(frontmatter_scalar "$file" task_id)"
   if [[ ! "$task_id" =~ ^T[0-9]{4}$ ]]; then
@@ -1006,6 +1069,8 @@ validate_opt_in_task() {
   task_revision="$(frontmatter_scalar "$file" task_contract_revision)"
   task_state="$(frontmatter_scalar "$file" loop_state)"
   checkpoint_ref="$(frontmatter_scalar "$file" checkpoint_ref)"
+  validate_orchestrator_ref_value "$(frontmatter_scalar "$file" current_focus)" current_status "$HP_OWNER_CURRENT_STATUS" \
+    "task current_focus in ${file#$REPO_ROOT/}"
 
   [[ "$task_id" =~ ^T[0-9]{4}$ ]] || error "opt-in task doc_id must match T####: ${file#$REPO_ROOT/}"
   [[ "$task_revision" =~ ^[1-9][0-9]*$ ]] || \
@@ -1075,6 +1140,7 @@ validate_target() {
   esac
 }
 
+load_harness_profile
 validate_public_surfaces
 
 if [[ $# -eq 0 || ( $# -eq 1 && "$1" == "--all" ) ]]; then

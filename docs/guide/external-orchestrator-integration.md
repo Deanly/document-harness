@@ -57,6 +57,23 @@ document-harness를 여러 AI 작업자를 조율하는 외부 orchestrator 아�
 5. 검증 지점: `docs/lib/initiative-authority.mjs`, `domain-design-authority.mjs`, `domain-supervision-authority.mjs`, `human-presentation-authority.mjs`, `harness-adopt.mjs`의 human decision 판독, Board projection, `./docs/bin/validate-external-approval.sh --all`.
 6. 도입 전에 만든 영수증은 `enforce_from`(RFC3339) 이전 결정이고 참조가 없을 때만 grandfather됩니다.
 
+## Surface Ownership
+
+`orchestrator.surface_owners`로 진행 상태(`progress_state`), WBS 진행률(`wbs_progress`), 결정 로그(`decision_log`), 현재 현황(`current_status`), 예산(`budget`)을 orchestrator 소유로 선언할 수 있습니다. 목표·범위·완료 기준·도메인 권위·거버넌스·근거는 항상 하네스 소유입니다. 표와 형식은 `docs/architecture/execution-loop-plane.md`의 Orchestrator-Owned Surfaces를 따릅니다.
+
+| 사실 | 소유 | 하네스 문서 표현 |
+| --- | --- | --- |
+| 목표, 범위, 완료 기준 | 하네스 | task Goal Inventory, Scope, Completion Criteria |
+| 도메인 의미, 정책·지침·추진안 | 하네스 | `docs/design/`, governance 문서와 영수증 |
+| 근거, attention, `loop_state` | 하네스 | checkpoint `evidence`/`receipts`/`attention`, Goal Verification |
+| 진행 상태, 현재 가설·다음 행동 | 선택 | checkpoint 값 또는 `orchestrator-ref:<system>:<locator>` |
+| WBS·마일스톤 진행률 | 선택 | task `## WBS` 표 또는 `- Orchestrator Ref: <system>:<locator>` |
+| 결정 로그 | 선택 | task `## Attention And Decision Log` 표 또는 참조 |
+| 현재 현황 | 선택 | task `current_focus` 값 또는 참조 |
+| 예산 | 선택 | `execution_loop.budget_mode` |
+
+식별자는 task frontmatter `orchestrator_task_id: <system>:<id>`와 `issue_key`로 하네스 `T####`와 연결합니다.
+
 ## Authority Boundary
 
 - 이 guide는 `docs/governance/policy-to-evidence.md`의 External Orchestrator Approval Ledger 계약을 운영 절차로 풀어 씁니다.
@@ -71,4 +88,4 @@ document-harness를 여러 AI 작업자를 조율하는 외부 orchestrator 아�
 
 ## Change Log
 
-- 2026-11-26: 외부 orchestrator 연동 guide를 만들고 외부 승인 원장 확인 절차를 추가했다.
+- 2026-11-26: 외부 orchestrator 연동 guide를 만들고 외부 승인 원장 확인 절차와 surface ownership을 추가했다.
