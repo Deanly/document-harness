@@ -32,6 +32,11 @@ export const BUDGET_MODES = Object.freeze(["none", "advisory", "enforced"]);
 export const NUMBERING_MODES = Object.freeze(["serial-main", "provisional"]);
 export const CHECKPOINT_LAYOUTS = Object.freeze(["single", "per-assignment"]);
 export const METHOD_ON_UNAVAILABLE = Object.freeze(["record-lower-grade", "block"]);
+// Process tiers (docs/guide/process-tiers.md), weakest first. minimum_tier is
+// the floor a person sets; work may always use a stricter tier.
+export const PROCESS_TIERS = Object.freeze(["light", "standard", "governed"]);
+// Classes docs/bin/harness-guard protects (docs/guide/enforcement-and-verification.md).
+export const GUARD_CLASSES = Object.freeze(["domain", "approval_receipts", "enforcement"]);
 
 const SURFACE_OWNERS = new Set(["harness", "orchestrator"]);
 const SYSTEM_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
@@ -197,9 +202,13 @@ export function resolveProfile(raw = {}, label = PROFILE_FILE) {
 
   const numberingRaw = asObject(orchestratorRaw.numbering, `${label} orchestrator.numbering`);
   const numberingMode = asEnum(numberingRaw.mode, NUMBERING_MODES, "serial-main", `${label} orchestrator.numbering.mode`);
-  const checkpointLayout = asEnum(orchestratorRaw.checkpoint_layout, CHECKPOINT_LAYOUTS, "single", `${label} orchestrator.checkpoint_layout`);
-
   const executionRaw = asObject(raw.execution_loop, `${label} execution_loop`);
+  // execution_loop.checkpoint_layout works without an orchestrator; the
+  // orchestrator key is kept for 1.9 profiles.
+  const orchestratorLayout = asEnum(orchestratorRaw.checkpoint_layout, CHECKPOINT_LAYOUTS, "single", `${label} orchestrator.checkpoint_layout`);
+  const checkpointLayout = executionRaw.checkpoint_layout === undefined || executionRaw.checkpoint_layout === null || executionRaw.checkpoint_layout === ""
+    ? (enabled ? orchestratorLayout : "single")
+    : asEnum(executionRaw.checkpoint_layout, CHECKPOINT_LAYOUTS, "single", `${label} execution_loop.checkpoint_layout`);
   const budgetMode = asEnum(executionRaw.budget_mode, BUDGET_MODES, "advisory", `${label} execution_loop.budget_mode`);
   if (surfaceOwners.budget === "orchestrator" && budgetMode === "enforced") {
     fail(`${label} orchestrator-owned budget requires execution_loop.budget_mode advisory or none`);
@@ -212,6 +221,18 @@ export function resolveProfile(raw = {}, label = PROFILE_FILE) {
   }
   const onUnavailable = asEnum(methodRaw.on_unavailable, METHOD_ON_UNAVAILABLE, "record-lower-grade", `${label} method.on_unavailable`);
 
+  const processRaw = asObject(raw.process, `${label} process`);
+  const minimumTier = asEnum(processRaw.minimum_tier, PROCESS_TIERS, "light", `${label} process.minimum_tier`);
+
+  const guardRaw = asObject(asObject(raw.enforcement, `${label} enforcement`).guard, `${label} enforcement.guard`);
+  let protect = [...GUARD_CLASSES];
+  if (guardRaw.protect !== undefined && guardRaw.protect !== null) {
+    if (!Array.isArray(guardRaw.protect) || guardRaw.protect.some((name) => !GUARD_CLASSES.includes(name))) {
+      fail(`${label} enforcement.guard.protect must list only: ${GUARD_CLASSES.join(", ")}`);
+    }
+    protect = GUARD_CLASSES.filter((name) => guardRaw.protect.includes(name));
+  }
+
   return {
     orchestrator: {
       enabled,
@@ -219,10 +240,12 @@ export function resolveProfile(raw = {}, label = PROFILE_FILE) {
       surfaceOwners,
       externalApproval,
       numbering: { mode: enabled ? numberingMode : "serial-main" },
-      checkpointLayout: enabled ? checkpointLayout : "single",
+      checkpointLayout,
     },
-    executionLoop: { budgetMode },
+    executionLoop: { budgetMode, checkpointLayout },
     method: { provider, onUnavailable },
+    process: { minimumTier },
+    enforcement: { guard: { protect } },
   };
 }
 
@@ -254,6 +277,9 @@ function lookup(profile, dotted) {
     "execution_loop.budget_mode": profile.executionLoop.budgetMode,
     "method.provider": profile.method.provider,
     "method.on_unavailable": profile.method.onUnavailable,
+    "execution_loop.checkpoint_layout": profile.executionLoop.checkpointLayout,
+    "process.minimum_tier": profile.process.minimumTier,
+    "enforcement.guard.protect": profile.enforcement.guard.protect.join(","),
   };
   for (const surface of [...ORCHESTRATOR_OWNABLE_SURFACES, ...HARNESS_OWNED_SURFACES]) {
     aliases[`orchestrator.surface_owners.${surface}`] = surfaceOwner(profile, surface);

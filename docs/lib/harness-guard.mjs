@@ -22,10 +22,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { GUARD_CLASSES, loadHarnessProfile } from "./harness-profile.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(SCRIPT_DIR, "..", "..");
-export const PROTECTED_CLASSES = Object.freeze(["domain", "approval_receipts", "enforcement"]);
+export const PROTECTED_CLASSES = GUARD_CLASSES;
 export const STOP_FAILURE_LIMIT = 3;
 
 const CLASS_REASONS = {
@@ -91,18 +92,16 @@ export function targetPaths(input, root = DEFAULT_ROOT) {
 }
 
 function protectedClassesFromProfile(root) {
-  // document-harness.yaml may narrow the protected set:
+  // The human-owned document-harness.yaml may narrow the protected set:
   //   enforcement:
   //     guard:
   //       protect: [domain, approval_receipts]
-  const file = path.join(root, "document-harness.yaml");
-  if (!existsSync(file)) return PROTECTED_CLASSES;
-  const text = readFileSync(file, "utf8");
-  const block = text.match(/^enforcement:\n((?:[ \t]+.*\n?)+)/m);
-  const inline = block?.[1].match(/^\s+protect:\s*\[([^\]]*)\]/m);
-  if (!inline) return PROTECTED_CLASSES;
-  const listed = inline[1].split(",").map((value) => value.trim()).filter(Boolean);
-  return PROTECTED_CLASSES.filter((name) => listed.includes(name));
+  // An unreadable profile keeps every class protected.
+  try {
+    return loadHarnessProfile(root).enforcement.guard.protect;
+  } catch {
+    return PROTECTED_CLASSES;
+  }
 }
 
 export function evaluatePreTool(input, { root = DEFAULT_ROOT, tool = "claude", env = process.env } = {}) {

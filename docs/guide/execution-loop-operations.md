@@ -4,7 +4,7 @@ title: execution-loop-operations
 status: current
 owner:
 created: 2026-07-15
-updated: 2026-11-26
+updated: 2026-12-05
 related_project: []
 related_task: []
 related_design:
@@ -22,7 +22,7 @@ tags:
 - Type: guide
 - Status: current
 - Created: 2026-07-15
-- Updated: 2026-11-26
+- Updated: 2026-12-05
 - Related Design: docs/architecture/execution-loop-plane.md; docs/governance/policy-to-evidence.md
 
 ## Purpose
@@ -241,8 +241,20 @@ task contract 변경, scope 확대, 비가역 작업, production/secret 접근, 
 - `docs/_indexes/execution-loop-policy.yaml`
 - `docs/_templates/execution-checkpoint.md`
 
+## Checkpoint Prose And Machine State
+
+checkpoint는 한 파일 안에서 두 가지를 분리합니다. frontmatter는 기계 상태(`loop_state`, `next_actor`, `budget`, refs, `source_hash`)이고, 본문은 다음 세션이 읽고 이어갈 산문 계획입니다.
+
+- `Progress`: 완료한 일과 남은 일의 체크리스트. 멈출 때마다 갱신합니다.
+- `Surprises And Discoveries`: 예상 밖 사실과 근거.
+- `Decision Log`: AI가 내린 일상적 결정과 이유, 사람 결정의 ref.
+- `Outcomes And Retrospective`: 마일스톤·attempt 종료 시의 결과와 남은 차이.
+
+도구와 orchestrator는 산문을 해석하지 않고 `./docs/bin/checkpoint-state <checkpoint.md>`(또는 `--all`)의 JSON을 읽습니다. 이 JSON은 파생 출력이며 별도 상태 파일을 만들지 않습니다. 병렬 작업자는 `execution_loop.checkpoint_layout: per-assignment`로 작업자마다 자기 checkpoint 파일을 갖습니다. 이 설정은 2.0부터 orchestrator 없이도 쓸 수 있습니다.
+
 ## Change Log
 
+- 2026-12-05: 2.0의 checkpoint 산문 구조, `checkpoint-state` JSON, orchestrator 없는 per-assignment 배치를 추가했다.
 - 2026-11-26: 예산 모드(enforced/advisory/none)에 따른 BUDGET_EXCEEDED 적용 범위를 명시했다.
 - 2026-08-19: 기존 결정 재사용, material-delta 기반 승인, 사람용 결정 패키지와 국소 차단 원칙을 추가했다.
 - 2026-07-15: opt-in execution loop, checkpoint, directive, attention, receipt, stop/resume 운영 계약 추가.

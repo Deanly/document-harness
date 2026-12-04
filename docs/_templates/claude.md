@@ -6,7 +6,7 @@ This file works on its own when `@AGENTS.md` is not expanded (for example when o
 
 ## Core Rules
 
-1. Read `AGENTS.md`, then only what the task needs: `docs/ADOPT.md` before initialize/migrate/upgrade, `docs/EXECUTE.md` and the current task/checkpoint before loop-enabled work, and your role packet in `docs/_indexes/context-packets.yaml` (`minimal_profiles`).
+1. Read `AGENTS.md`, pick the lightest process tier the work qualifies for (`docs/guide/process-tiers.md`), then read only what that tier needs: `docs/ADOPT.md` before initialize/migrate/upgrade, `docs/EXECUTE.md` and the current task/checkpoint before loop-enabled work, and your role packet in `docs/_indexes/context-packets.yaml` (`minimal_profiles`).
 2. Use `.claude/skills/operate-document-harness/SKILL.md` for harness workflows; it delegates to the canonical `.agents` skill and adds no authority. Never install a user-global document-harness skill.
 3. Policy, guideline, and initiative are mandatory upper governance. Before project/task work follow the governance preflight in `docs/guide/governance-authoring-assistance.md`; stop with attention on missing, stale, unapproved-required, or conflicting authority.
 4. Humans decide material meaning, risk, governance, and scope. AI may draft proposals but never self-approves; approval comes from human receipts (optionally confirmed by an external orchestrator approval ledger).

@@ -42,23 +42,21 @@ Execution method: follow `docs/guide/execution-method.md` (configurable method p
 
 ## Load Order
 
-아래 11단계는 전체(full) 순서입니다. orchestrator 아래의 작업자처럼 역할이 정해진 세션은 먼저 `docs/_indexes/context-packets.yaml`의 `minimal_profiles`에서 자기 역할 묶음(`always`)만 읽고, 트리거가 생길 때만 `on_demand` 항목과 `expands_to` packet으로 넓힙니다. 최소 묶음도 거버넌스 gate와 authority 확인을 생략하지 않으며 task가 exact ref로 고정한 정책·지침·추진안은 항상 직접 읽습니다. 다음 순서만 기본으로 읽고, 관련 없는 문서 전체를 broad-load하지 않습니다.
+읽을 범위는 작업 단계(`docs/guide/process-tiers.md`)가 정합니다. 필요한 것만 읽고, 트리거가 생길 때 넓힙니다. 번호가 매겨진 고정 순서는 없습니다.
 
-1. repository `AGENTS.md`
-2. 이 문서와 `docs/guide/governance-authoring-assistance.md`의 Mandatory Governance Preflight
-3. current task의 lineage metadata와 `related_project`
-4. current project와 그 source가 소유한 `related_initiative`
-5. active이고 승인된 추진안의 outcome/scope, policy relation, guideline disposition과 exact refs
-6. current task 전체와 `task_contract_revision`
-7. current `checkpoint_ref`; `ready` draft의 첫 실행이면 checkpoint template
-8. 추진안과 task/checkpoint가 exact ref로 고정한 effective policy, required guideline/normative standard, exception, human/repository directive
-9. affected bounded context의 authoritative/current DDD model, role packet와 latest AI Domain Expert supervision review
-10. task가 직접 참조하는 design, guide, QA와 relevant validator
-11. 필요한 approval/decision receipt와 evidence source
+| 단계 | 읽을 것 |
+| --- | --- |
+| `light` | repository `AGENTS.md`와 변경 대상 파일. 이 문서는 읽지 않아도 됩니다. |
+| `standard` | `AGENTS.md`, current task 전체와 `task_contract_revision`, current `checkpoint_ref`(첫 실행이면 checkpoint template), task/checkpoint가 exact ref로 고정한 policy·guideline·design·receipt |
+| `governed` | `standard`의 항목에 더해 `docs/guide/governance-authoring-assistance.md`의 Mandatory Governance Preflight, task의 lineage(`related_project` → `related_initiative`), active이고 승인된 추진안의 outcome/scope·policy relation·guideline disposition, affected bounded context의 authoritative DDD model과 latest AI Domain Expert supervision review |
 
-proposal report, search hit, browser snapshot, chat history는 effective authority를 대체하지 않습니다. 방금 바뀐 source는 index/RAG가 아니라 직접 읽습니다.
+역할이 정해진 세션은 `docs/_indexes/context-packets.yaml`의 `minimal_profiles`에서 자기 역할 묶음(`always`)을 먼저 읽고, 트리거가 생길 때만 `on_demand` 항목과 `expands_to` packet으로 넓힙니다. 작업 종류별 절차는 repository-local skill(`harness-issue`, `harness-checkpoint`, `harness-closeout`, `harness-domain-review`, `harness-adopt`)이 필요한 시점에 로드합니다.
+
+proposal report, search hit, Board snapshot, chat history는 effective authority를 대체하지 않습니다. 방금 바뀐 source는 index/RAG가 아니라 직접 읽습니다.
 
 ## Governance Gate
+
+이 gate는 `governed` 단계에 적용합니다. `standard` 단계는 task가 고정한 exact ref의 freshness만 확인합니다.
 
 정책·지침·추진안은 project/task가 선택적으로 참고하는 배경 문서가 아니라 실행 전에 확인해야 하는 상위 거버넌스입니다.
 

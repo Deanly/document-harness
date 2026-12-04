@@ -9,15 +9,21 @@ Treat this skill as a repository-local router, not a new authority source. Follo
 
 ## Route The Request
 
-| Intent | Read first |
+| Intent | Use |
 | --- | --- |
-| initialize, migrate, or upgrade the harness | `docs/ADOPT.md` |
-| start, resume, stop, or close loop-enabled work | `docs/EXECUTE.md`, then the current task and checkpoint |
+| decide how much procedure a change needs | `docs/guide/process-tiers.md` (light, standard, governed) |
+| initialize, migrate, or upgrade the harness | skill `harness-adopt`, which follows `docs/ADOPT.md` |
+| create or number an initiative, project, task, or QA document | skill `harness-issue` |
+| start, resume, stop, or hand off task work | skill `harness-checkpoint`, then `docs/EXECUTE.md` for governed work |
+| finish, close, or mark work done | skill `harness-closeout` |
+| review or change domain meaning, or check implementation against the model | skill `harness-domain-review` |
 | extract or review policy/guideline candidates | `docs/guide/repository-policy-extraction.md` |
 | help a user author or revise policy, guideline, or initiative | `docs/guide/governance-authoring-assistance.md` |
 | create, review, activate, or connect an initiative | `docs/guide/initiative-governance.md` |
-| discover, author, review, or change a domain model | `docs/guide/ddd-domain-design.md`, then `docs/design/domain-landscape.md`, `docs/design/context-map.md`, and the affected context set |
-| start, inspect, refresh, or stop `Board` / the View | `docs/guide/human-control-view.md` |
+| verify changes or understand a blocked edit | `./docs/bin/verify --changed`, `docs/guide/enforcement-and-verification.md` |
+| open, inspect, refresh, or stop the optional `Board` / View | `docs/guide/human-control-view.md` |
+
+Each skill is short and loads only when its intent applies. Light-tier work needs no skill beyond this table.
 
 Read only the exact policy, design, guide, and validator refs selected by those entrypoints. Direct-read files changed in the current task or whose retrieval freshness is uncertain.
 

@@ -11,10 +11,11 @@
 // check passed.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { loadHarnessProfile } from "./harness-profile.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(SCRIPT_DIR, "..", "..");
@@ -140,13 +141,15 @@ export function changedFiles(root, base = null) {
   return [...files].sort();
 }
 
-// Process tier (docs/guide/process-tiers.md). light work has no numbered
-// documents, so only document hygiene checks apply unless such a file changed.
+// Minimum process tier a person set in document-harness.yaml
+// (docs/guide/process-tiers.md). Checks are chosen from the changed files in
+// every tier; the tier is reported so callers can see which floor applied.
 export function readTier(root) {
-  const file = path.join(root, "document-harness.yaml");
-  if (!existsSync(file)) return "standard";
-  const match = readFileSync(file, "utf8").match(/^process:\n(?:[ \t]+.*\n)*?[ \t]+default_tier:\s*([a-z]+)/m);
-  return ["light", "standard", "governed"].includes(match?.[1]) ? match[1] : "standard";
+  try {
+    return loadHarnessProfile(root).process.minimumTier;
+  } catch {
+    return "governed";
+  }
 }
 
 export function selectChecks({ root, mode, files }) {
@@ -210,7 +213,7 @@ export function verify({ root = DEFAULT_ROOT, mode = "changed", base = null } = 
     schemaVersion: 1,
     kind: "document-harness.verify-result",
     mode: files === null && mode === "changed" ? "all" : mode,
-    tier: readTier(root),
+    minimumTier: readTier(root),
     status: failed.length === 0 ? "passed" : "failed",
     exitCode: failed.length === 0 ? 0 : 1,
     startedAt: startedAt.toISOString(),

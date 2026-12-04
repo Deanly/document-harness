@@ -378,6 +378,72 @@
       "ownership": "project-owned"
     },
     {
+      "sourcePath": "docs/bin/checkpoint-state",
+      "targetPath": "docs/bin/checkpoint-state",
+      "profiles": ["core"],
+      "mode": "0755"
+    },
+    {
+      "sourcePath": "docs/lib/checkpoint-state.mjs",
+      "targetPath": "docs/lib/checkpoint-state.mjs",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/guide/process-tiers.md",
+      "targetPath": "docs/guide/process-tiers.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".agents/skills/harness-adopt/SKILL.md",
+      "targetPath": ".agents/skills/harness-adopt/SKILL.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".claude/skills/harness-adopt/SKILL.md",
+      "targetPath": ".claude/skills/harness-adopt/SKILL.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".agents/skills/harness-issue/SKILL.md",
+      "targetPath": ".agents/skills/harness-issue/SKILL.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".claude/skills/harness-issue/SKILL.md",
+      "targetPath": ".claude/skills/harness-issue/SKILL.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".agents/skills/harness-checkpoint/SKILL.md",
+      "targetPath": ".agents/skills/harness-checkpoint/SKILL.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".claude/skills/harness-checkpoint/SKILL.md",
+      "targetPath": ".claude/skills/harness-checkpoint/SKILL.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".agents/skills/harness-closeout/SKILL.md",
+      "targetPath": ".agents/skills/harness-closeout/SKILL.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".claude/skills/harness-closeout/SKILL.md",
+      "targetPath": ".claude/skills/harness-closeout/SKILL.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".agents/skills/harness-domain-review/SKILL.md",
+      "targetPath": ".agents/skills/harness-domain-review/SKILL.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".claude/skills/harness-domain-review/SKILL.md",
+      "targetPath": ".claude/skills/harness-domain-review/SKILL.md",
+      "profiles": ["core"]
+    },
+    {
       "sourcePath": "docs/bin/harness-adopt",
       "targetPath": "docs/bin/harness-adopt",
       "profiles": ["core"],

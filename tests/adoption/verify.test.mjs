@@ -44,13 +44,16 @@ test("verify --changed passes fast on a repository with no harness change and re
   assert.equal(report.status, "passed");
   assert.deepEqual(report.changedFiles, ["src/app.txt"]);
   assert.deepEqual(report.checks, []);
-  assert.equal(report.tier, "standard");
+  assert.equal(report.minimumTier, "light");
 });
 
 test("the process tier is read from the human-owned profile", (t) => {
   const root = mkdtempSync(path.join(os.tmpdir(), "harness-tier-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  assert.equal(readTier(root), "standard");
-  writeFileSync(path.join(root, "document-harness.yaml"), "schema_version: 1\nprocess:\n  default_tier: light\n");
   assert.equal(readTier(root), "light");
+  writeFileSync(path.join(root, "document-harness.yaml"), "schema_version: 1\nprocess:\n  minimum_tier: governed\n");
+  assert.equal(readTier(root), "governed");
+  // An invalid profile fails closed to the strictest tier.
+  writeFileSync(path.join(root, "document-harness.yaml"), "schema_version: 1\nprocess:\n  minimum_tier: none\n");
+  assert.equal(readTier(root), "governed");
 });

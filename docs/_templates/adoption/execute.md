@@ -32,19 +32,21 @@ Execution method: follow `docs/guide/execution-method.md` (configurable method p
 
 ## Load Order
 
-1. repository `AGENTS.md`
-2. 이 문서와 `docs/guide/governance-authoring-assistance.md`의 Mandatory Governance Preflight
-3. current task의 lineage metadata와 `related_project`
-4. current project와 source가 소유한 `related_initiative`
-5. active이고 승인된 추진안의 outcome/scope, policy relation, guideline disposition과 exact refs
-6. current task와 `task_contract_revision`
-7. current `checkpoint_ref`; 첫 실행이면 `docs/_templates/execution-checkpoint.md`
-8. affected bounded context의 authoritative/current DDD model과 latest AI Domain Expert supervision review
-9. 추진안과 task/checkpoint가 고정한 effective policy, required guideline/normative standard, exception, design과 receipt
+읽을 범위는 작업 단계(`docs/guide/process-tiers.md`)가 정합니다. 필요한 것만 읽고, 트리거가 생길 때 넓힙니다. 번호가 매겨진 고정 순서는 없습니다.
 
-검색 결과나 View snapshot은 current source를 대체하지 않습니다.
+| 단계 | 읽을 것 |
+| --- | --- |
+| `light` | repository `AGENTS.md`와 변경 대상 파일. 이 문서는 읽지 않아도 됩니다. |
+| `standard` | `AGENTS.md`, current task 전체와 `task_contract_revision`, current `checkpoint_ref`(첫 실행이면 checkpoint template), task/checkpoint가 exact ref로 고정한 policy·guideline·design·receipt |
+| `governed` | `standard`의 항목에 더해 `docs/guide/governance-authoring-assistance.md`의 Mandatory Governance Preflight, task의 lineage(`related_project` → `related_initiative`), active이고 승인된 추진안의 outcome/scope·policy relation·guideline disposition, affected bounded context의 authoritative DDD model과 latest AI Domain Expert supervision review |
+
+역할이 정해진 세션은 `docs/_indexes/context-packets.yaml`의 `minimal_profiles`에서 자기 역할 묶음(`always`)을 먼저 읽고, 트리거가 생길 때만 `on_demand` 항목과 `expands_to` packet으로 넓힙니다. 작업 종류별 절차는 repository-local skill(`harness-issue`, `harness-checkpoint`, `harness-closeout`, `harness-domain-review`, `harness-adopt`)이 필요한 시점에 로드합니다.
+
+proposal report, search hit, Board snapshot, chat history는 effective authority를 대체하지 않습니다. 방금 바뀐 source는 index/RAG가 아니라 직접 읽습니다.
 
 ## Governance Gate
+
+이 gate는 `governed` 단계에 적용합니다. `standard` 단계는 task가 고정한 exact ref의 freshness만 확인합니다.
 
 정책·지침·추진안은 project/task 실행 전 mandatory upper governance입니다. source revision/hash, approval receipt와 freshness를 확인하고 policy WHY/boundary, guideline HOW/applicability/verification, initiative outcome/scope를 분리해 현재 action과 대조합니다. modern lineage의 추진안은 `docs/lib/initiative-authority.mjs`가 canonical 문서·register/catalog·repository JSON activation receipt를 함께 검증해야 하며 frontmatter의 `approved` 문자열만으로 통과하지 않습니다. Project/task는 delivery를 구체화할 수 있지만 상위 거버넌스를 약화하거나 재해석할 수 없습니다.
 

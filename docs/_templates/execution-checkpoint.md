@@ -98,6 +98,30 @@ Execution checkpoint를 생성했습니다.
 
 task 입력과 필요한 authority가 준비되어 있어야 합니다.
 
+## Progress
+
+완료한 일과 남은 일을 시각과 함께 적는 체크리스트입니다. 멈출 때마다 갱신해 다음 세션이 이 절만 읽고 이어갈 수 있게 합니다.
+
+- [ ] 아직 기록 없음
+
+## Surprises And Discoveries
+
+작업 중 알게 된 예상 밖 사실, 원인, 근거를 짧게 남깁니다. 같은 조사를 반복하지 않기 위한 기록입니다.
+
+- 없음
+
+## Decision Log
+
+AI가 스스로 내린 일상적 결정과 그 이유, 사람이 내린 결정의 ref를 남깁니다. 사람 승인이 필요한 결정은 Attention으로 올립니다.
+
+- 없음
+
+## Outcomes And Retrospective
+
+마일스톤이나 attempt가 끝날 때 달성한 것, 남은 차이, 다음에 다르게 할 점을 적습니다.
+
+- 없음
+
 ## Evidence
 
 - 없음
