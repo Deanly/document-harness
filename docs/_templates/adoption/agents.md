@@ -1,6 +1,6 @@
 # Repository Agent Contract
 
-Execution method: follow `docs/guide/superpowers-integration.md` (configurable method provider, default Superpowers; a missing provider is recorded as a lower verification grade and does not block harness work).
+Execution method: follow `docs/guide/execution-method.md` (configurable method provider; the default `native` provider is the AI tool's built-in planning, review, and verification, and Superpowers is optional).
 
 ### Board HTML delivery — current contract
 

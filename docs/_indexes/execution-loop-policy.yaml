@@ -152,24 +152,29 @@ stop:
     - SAFETY
   no_progress_consecutive_limit: 3
   same_failure_consecutive_limit: 3
+  same_failure_limit_action: request_human_attention
   scope_drift_action: stop_with_conflict
   safety_action: stop_immediately
   resume_requires_new_checkpoint: true
   stopped_to_ready_requires_attempt_increment: true
 
 budget:
-  # enforced: the harness stops work at the declared limits (default, v1 behavior).
-  # advisory: limits are recorded and reported, but the orchestrator decides stops.
+  # advisory: limits are recorded and reported without forcing a stop (default since 2.0).
+  # enforced: the harness stops work at the declared limits (v1 behavior).
   # none: the orchestrator owns budget and stop; numeric fields may be omitted.
   modes:
     - none
     - advisory
     - enforced
-  mode_default: enforced
+  mode_default: advisory
   mode_source: document-harness.yaml#execution_loop.budget_mode
   checkpoint_mode_key: budget.mode
   checkpoint_mode_missing_means: enforced
-  checkpoint_mode_must_equal_profile: true
+  checkpoint_mode_must_be_at_least_profile: true
+  mode_strictness_order:
+    - none
+    - advisory
+    - enforced
   orchestrator_owned_budget_requires: none_or_advisory
   iterations_default: 10
   elapsed_minutes_default: 60
@@ -196,7 +201,9 @@ risk:
 
 method_provider:
   source: document-harness.yaml#method
-  default_provider: superpowers
+  default_provider: native
+  optional_providers:
+    - superpowers
   checkpoint_key: method_grade
   grades:
     - verified

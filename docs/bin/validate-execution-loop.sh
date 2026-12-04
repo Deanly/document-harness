@@ -35,16 +35,16 @@ HARNESS_PROFILE_LIB="$DOCS_DIR/lib/harness-profile.mjs"
 
 # Optional external-orchestrator settings from document-harness.yaml. Defaults
 # keep the standalone contract: harness-owned surfaces, single checkpoint file,
-# enforced budget.
+# advisory budget.
 HP_ORCHESTRATOR_ENABLED="false"
 HP_ORCHESTRATOR_SYSTEM=""
 HP_OWNER_PROGRESS_STATE="harness"
 HP_OWNER_CURRENT_STATUS="harness"
 HP_OWNER_BUDGET="harness"
-HP_BUDGET_MODE="enforced"
+HP_BUDGET_MODE="advisory"
 HP_CHECKPOINT_LAYOUT="single"
 HP_NUMBERING_MODE="serial-main"
-HP_METHOD_PROVIDER="superpowers"
+HP_METHOD_PROVIDER="native"
 HP_METHOD_ON_UNAVAILABLE="record-lower-grade"
 
 # Task IDs are T#### or, with provisional numbering, TMP-T-<8 hex> until finalized.
@@ -1105,7 +1105,7 @@ validate_checkpoint() {
   done
 
   # Budget mode: a checkpoint without budget.mode keeps the enforced v1 meaning.
-  # A declared mode must equal document-harness.yaml execution_loop.budget_mode so
+  # A declared mode must be at least as strict as document-harness.yaml execution_loop.budget_mode so
   # a single checkpoint cannot relax the repository budget policy.
   budget_mode="$(frontmatter_nested_scalar "$file" budget mode)"
   if [[ -n "$budget_mode" ]]; then
@@ -1113,8 +1113,11 @@ validate_checkpoint() {
       none|advisory|enforced) ;;
       *) error "checkpoint budget.mode must be none|advisory|enforced in ${file#$REPO_ROOT/}" ;;
     esac
-    [[ "$budget_mode" == "$HP_BUDGET_MODE" ]] || \
-      error "checkpoint budget.mode '$budget_mode' must equal execution_loop.budget_mode '$HP_BUDGET_MODE' in ${file#$REPO_ROOT/}"
+    # A checkpoint may be stricter than the repository mode, never weaker
+    # (none < advisory < enforced).
+    budget_mode_rank() { case "$1" in none) echo 0 ;; advisory) echo 1 ;; *) echo 2 ;; esac; }
+    (( $(budget_mode_rank "$budget_mode") >= $(budget_mode_rank "$HP_BUDGET_MODE") )) || \
+      error "checkpoint budget.mode '$budget_mode' is weaker than execution_loop.budget_mode '$HP_BUDGET_MODE' in ${file#$REPO_ROOT/}"
   else
     budget_mode="enforced"
   fi
@@ -1154,7 +1157,7 @@ validate_checkpoint() {
     fi
   fi
   if [[ "$budget_mode" == "advisory" ]] && (( budget_exhausted == 1 )); then
-    echo "warning: advisory budget limit reached in ${file#$REPO_ROOT/}; the orchestrator owns the stop decision" >&2
+    echo "warning: advisory budget limit reached in ${file#$REPO_ROOT/}; the limit is advisory; stop only on repeated failure or a human decision" >&2
   fi
   if [[ "$budget_mode" == "enforced" ]]; then
     if (( budget_exhausted == 1 )) && [[ "$state" != "stopped" && "$state" != "succeeded" ]]; then

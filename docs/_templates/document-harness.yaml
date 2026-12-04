@@ -61,15 +61,17 @@ adoption:
   preserve_dirty_worktree: true
   overwrite_project_owned: false
 method:
-  # Execution method provider (docs/guide/superpowers-integration.md).
+  # Execution method provider (docs/guide/execution-method.md). native is the
+  # AI tool's built-in planning/review/verification; superpowers is optional.
   # record-lower-grade keeps working when the provider is missing and records
   # method_grade: unavailable; block refuses running/succeeded checkpoints.
-  provider: superpowers
+  provider: native
   on_unavailable: record-lower-grade
 execution_loop:
-  # enforced (default) stops work at checkpoint budget limits; advisory records
-  # and reports limits; none leaves budget and stop to the orchestrator.
-  budget_mode: enforced
+  # advisory (default) records and reports budget limits without forcing a
+  # stop; enforced stops work at the limits; none leaves budget to the
+  # orchestrator. Three consecutive identical failures always call a human.
+  budget_mode: advisory
 # Optional external orchestrator binding. With enabled: false (the default) the
 # harness keeps its standalone behavior. See
 # docs/guide/external-orchestrator-integration.md before enabling it.

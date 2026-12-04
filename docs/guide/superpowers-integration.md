@@ -4,7 +4,7 @@ title: superpowers-integration
 status: current
 owner: document-harness maintainers
 created: 2026-11-02
-updated: 2026-11-26
+updated: 2026-12-05
 related_project: []
 related_task: []
 related_design:
@@ -24,7 +24,7 @@ tags:
 
 ## Purpose
 
-document-harness가 설치된 프로젝트에서 사용할 작업 방법(method provider)을 정한다. 기본 provider는 Superpowers다. 하네스는 업무를 이어갈 기억과 계약을 유지하고, Superpowers는 그 계약을 더 잘 수행하는 설계·구현·문제 해결·리뷰·검증 방법을 제공한다. 설치된 upstream 스킬 원문을 읽어 적용하며 이 문서는 스킬 자체를 복제하거나 대체하지 않는다.
+`document-harness.yaml`에서 `method.provider: superpowers`를 선택한 프로젝트가 Superpowers 스킬을 하네스 계약에 연결하는 방법을 정한다. Superpowers는 선택 provider다. 2.0부터 기본 provider는 `native`이며 provider 공통 계약(등급, 미가용 시 동작, 네 단계)은 `docs/guide/execution-method.md`가 소유한다. 이 문서는 설치된 upstream 스킬 원문을 대체하지 않는다.
 
 ## Responsibility
 
@@ -38,20 +38,9 @@ document-harness가 설치된 프로젝트에서 사용할 작업 방법(method 
 
 ## Method Provider
 
-작업 방법은 교체 가능한 provider입니다. `document-harness.yaml`에 아래처럼 선언하며 선언이 없으면 기본값이 적용됩니다.
+provider 선언, `method_grade`, `on_unavailable` 동작은 `docs/guide/execution-method.md`의 Method Provider 절을 따른다. 아래 절은 `provider: superpowers`일 때만 적용한다. Superpowers를 읽을 수 없으면 `SUPERPOWERS_UNAVAILABLE`과 누락된 스킬을 checkpoint에 남기고 `method_grade: unavailable`로 기록한다.
 
-```yaml
-method:
-  provider: superpowers        # 기본값. none 또는 다른 provider 식별자 가능
-  on_unavailable: record-lower-grade   # 기본값. block이면 provider 없이 실행하지 않음
-```
-
-- provider가 있으면 아래 Mandatory Preflight·Intent To Completion·Skill Routing을 그 provider의 원문 스킬로 수행하고 checkpoint `method_grade: verified`(일부 단계만 적용했으면 `partial`)를 기록합니다. Superpowers가 아닌 provider는 같은 네 단계(Intent·Design·Milestones·Completion)를 자기 스킬로 대응시켜 근거에 적습니다.
-- provider가 없거나 읽을 수 없으면 기본 동작(`record-lower-grade`)은 실행을 막지 않습니다. `SUPERPOWERS_UNAVAILABLE`(다른 provider는 `METHOD_PROVIDER_UNAVAILABLE`)과 누락된 스킬, 수행하지 못한 단계, 재개 위치를 checkpoint에 남기고 `method_grade: unavailable`로 기록합니다. 완료 주장은 하네스 근거(실제 검사·영수증·Goal Verification)로만 하며 provider 스킬을 적용했다고 주장하지 않습니다.
-- `provider: none`이면 `method_grade: not-applicable`을 씁니다. `on_unavailable: block`이면 provider가 없을 때 `running`·`succeeded` checkpoint를 만들 수 없습니다(`validate-execution-loop.sh`가 거부).
-- 계정·세션 전환으로 provider 설치 상태가 바뀔 수 있는 orchestrator 환경에서는 세션마다 provider 가용성을 확인하고 그 세션의 checkpoint에 등급을 기록합니다. 등급은 승인·도메인 권위·완료 판정을 대신하지 않습니다.
-
-## Mandatory Preflight
+## Preflight
 
 1. 새 작업 및 재개 시 적용되는 AGENTS/CLAUDE 계약과 repository-local 하네스 라우터를 읽는다.
 2. 현재 AI 도구의 스킬 목록에서 Superpowers를 확인하고 `superpowers:using-superpowers`를 호출하거나 그 환경이 제공하는 SKILL.md 원문을 직접 읽는다. 이어서 실제 작업에 적용되는 스킬과 해당 도구용 reference를 읽는다. 기억에 의존하거나 이 guide를 읽은 것으로 upstream 스킬 적용을 대체하지 않는다.
@@ -104,7 +93,7 @@ method:
 - 사용자 지시로 조정한 단계와 그 근거
 - 다음 행동, 담당자, 중단 이유 및 재개 위치
 
-스킬 invocation 자체는 테스트 통과나 사람 승인의 근거가 아니다. 완료 전 원래 완료 조건과 실제 검증 결과를 확인하고, HTML Board 대상 원본이 변경되면 `human-view export`로 재생성한다.
+스킬 invocation 자체는 테스트 통과나 사람 승인의 근거가 아니다. 완료 전 원래 완료 조건과 실제 검증 결과를 확인한다.
 
 ## Adoption And Verification
 
@@ -140,5 +129,6 @@ initialize/migrate/upgrade 계획에 Superpowers 가용성 확인을 포함한�
 
 ## Change Log
 
+- 2026-12-05: 2.0에서 Superpowers를 선택 provider로 내리고 provider 공통 계약을 `docs/guide/execution-method.md`로 옮겼다.
 - 2026-11-26: Superpowers를 설정 가능한 method provider의 기본값으로 바꾸고, provider가 없을 때 실행을 막지 않고 `method_grade`를 낮춰 기록하도록 했다.
 - 2026-11-02: Superpowers를 필수 작업 방법으로 결합했다.

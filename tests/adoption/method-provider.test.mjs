@@ -37,9 +37,10 @@ test("entry documents reference the method provider contract instead of duplicat
   for (const file of ["README.md", "AGENTS.md", "CLAUDE.md", "docs/EXECUTE.md", "docs/ADOPT.md", "docs/_templates/adoption/agents.md", "docs/_templates/adoption/execute.md"]) {
     const text = readFileSync(path.join(REPO_ROOT, file), "utf8");
     assert.doesNotMatch(text, /Superpowers is a required execution-method dependency/, file);
-    assert.match(text, /docs\/guide\/superpowers-integration\.md/, file);
+    assert.match(text, /docs\/guide\/execution-method\.md/, file);
   }
-  const guide = readFileSync(path.join(REPO_ROOT, "docs/guide/superpowers-integration.md"), "utf8");
+  const guide = readFileSync(path.join(REPO_ROOT, "docs/guide/execution-method.md"), "utf8");
   assert.match(guide, /## Method Provider/);
-  assert.match(guide, /provider: superpowers/);
+  assert.match(guide, /provider: native/);
+  assert.match(guide, /`superpowers`/);
 });

@@ -30,7 +30,7 @@ domain_supervision_refs: []
 domain_decision_refs: []
 method_grade:
 budget:
-  mode: enforced
+  mode: advisory
   iterations_used: 0
   iterations_max: 10
   elapsed_minutes: 0
@@ -102,7 +102,7 @@ task 입력과 필요한 authority가 준비되어 있어야 합니다.
 
 - 없음
 
-## Superpowers Method Evidence
+## Method Evidence
 
 `method_grade`는 이번 세션의 작업 방법 적용 등급입니다: `verified`(provider 스킬을 읽고 적용), `partial`(일부 단계만 적용, 이유 기록), `unavailable`(provider 없음 — 실행은 계속하되 하네스 근거로만 완료 판정), `not-applicable`(`method.provider: none`). 기록 전에는 비워 둘 수 있습니다.
 
@@ -134,7 +134,7 @@ approval 또는 material decision이 필요하면 먼저 현재 목표, 지금�
 
 ## Budget
 
-`budget.mode`는 `document-harness.yaml`의 `execution_loop.budget_mode`와 같아야 합니다. `enforced`(기본)는 한도 도달 시 `stopped / BUDGET_EXCEEDED` 또는 `succeeded`를 요구하고, `advisory`는 숫자를 기록하되 경고만 남기며, `none`은 orchestrator가 예산과 중단을 소유하므로 숫자 필드를 생략할 수 있습니다.
+`budget.mode`는 `document-harness.yaml`의 `execution_loop.budget_mode`보다 약할 수 없습니다(`none` < `advisory` < `enforced`). `advisory`(기본)는 숫자를 기록하고 한도 도달 시 경고만 남기며, `enforced`는 한도 도달 시 `stopped / BUDGET_EXCEEDED` 또는 `succeeded`를 요구하고, `none`은 orchestrator가 예산과 중단을 소유하므로 숫자 필드를 생략할 수 있습니다. 예산 모드와 무관하게 같은 검사가 3회 연속 실패하면 멈추고 사람을 호출합니다.
 
 - Iterations: `0 / 10`
 - Elapsed Minutes: `0 / 60`

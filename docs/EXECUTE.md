@@ -32,13 +32,13 @@ tags:
 
 ## Purpose
 
-Execution method: follow `docs/guide/superpowers-integration.md` (configurable method provider, default Superpowers; a missing provider is recorded as a lower verification grade and does not block harness work).
+Execution method: follow `docs/guide/execution-method.md` (configurable method provider; the default `native` provider is the AI tool's built-in planning, review, and verification, and Superpowers is optional).
 
 이 문서는 loop-enabled task를 시작하거나 재개할 때 사용하는 **단일 orchestration index**입니다. schema와 상세 설명을 복제하지 않고, 무엇을 어떤 순서로 읽고 어떤 gate에서 진행·중단·handoff할지만 고정합니다.
 
-## Superpowers Method Gate
+## Method Gate
 
-실행 전 `docs/guide/superpowers-integration.md`의 **Intent To Completion** 순서를 현재 task에 적용합니다. Intent는 Purpose·Goal Inventory·완료 조건으로, Design은 승인 상태가 확인된 설계 ref로, Milestones는 계획 ref와 `W#` WBS로, Completion은 checkpoint evidence와 Goal Verification으로 연결합니다. 이미 유효한 결과는 재사용하고 빠진 단계부터 이어갑니다. 적용되는 설치 스킬을 실제로 읽고 수행한 근거와 조정 이유를 checkpoint에 남기고 `method_grade`를 기록합니다. method provider가 없으면 실행은 계속하되 `method_grade: unavailable`과 누락 사유를 남기며 완료 주장은 하네스 근거(검사·영수증·Goal Verification)로만 합니다. `method.on_unavailable: block`인 저장소는 provider 없이 실행하지 않습니다. 필요한 설계 결정이나 근거가 없으면 해당 실행 또는 완료 주장을 중단합니다.
+실행 전 `docs/guide/execution-method.md`의 **Intent To Completion** 순서를 현재 task에 적용합니다. Intent는 Purpose·Goal Inventory·완료 조건으로, Design은 승인 상태가 확인된 설계 ref로, Milestones는 계획 ref와 `W#` WBS로, Completion은 checkpoint evidence와 Goal Verification으로 연결합니다. 이미 유효한 결과는 재사용하고 빠진 단계부터 이어갑니다. 적용되는 설치 스킬을 실제로 읽고 수행한 근거와 조정 이유를 checkpoint에 남기고 `method_grade`를 기록합니다. method provider가 없으면 실행은 계속하되 `method_grade: unavailable`과 누락 사유를 남기며 완료 주장은 하네스 근거(검사·영수증·Goal Verification)로만 합니다. `method.on_unavailable: block`인 저장소는 provider 없이 실행하지 않습니다. 필요한 설계 결정이나 근거가 없으면 해당 실행 또는 완료 주장을 중단합니다.
 
 ## Load Order
 

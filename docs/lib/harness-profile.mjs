@@ -200,13 +200,13 @@ export function resolveProfile(raw = {}, label = PROFILE_FILE) {
   const checkpointLayout = asEnum(orchestratorRaw.checkpoint_layout, CHECKPOINT_LAYOUTS, "single", `${label} orchestrator.checkpoint_layout`);
 
   const executionRaw = asObject(raw.execution_loop, `${label} execution_loop`);
-  const budgetMode = asEnum(executionRaw.budget_mode, BUDGET_MODES, "enforced", `${label} execution_loop.budget_mode`);
+  const budgetMode = asEnum(executionRaw.budget_mode, BUDGET_MODES, "advisory", `${label} execution_loop.budget_mode`);
   if (surfaceOwners.budget === "orchestrator" && budgetMode === "enforced") {
     fail(`${label} orchestrator-owned budget requires execution_loop.budget_mode advisory or none`);
   }
 
   const methodRaw = asObject(raw.method, `${label} method`);
-  const provider = methodRaw.provider ?? "superpowers";
+  const provider = methodRaw.provider ?? "native";
   if (typeof provider !== "string" || !PROVIDER_RE.test(provider)) {
     fail(`${label} method.provider must be a lowercase identifier (use none to declare no method provider)`);
   }

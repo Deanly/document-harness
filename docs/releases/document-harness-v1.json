@@ -15,6 +15,12 @@
   },
   "files": [
     {
+      "sourcePath": "docs/guide/execution-method.md",
+      "targetPath": "docs/guide/execution-method.md",
+      "profiles": ["core"],
+      "artifactType": "runtime"
+    },
+    {
       "sourcePath": "docs/guide/superpowers-integration.md",
       "targetPath": "docs/guide/superpowers-integration.md",
       "profiles": ["core"],

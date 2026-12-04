@@ -19,9 +19,9 @@ tags:
 
 ## Purpose
 
-설치 점검에서 오래된 하네스, 필수 결합 지침 누락, Superpowers 미설치/비활성을 확인하면 `docs/guide/superpowers-integration.md`의 Upgrade Recommendations에 따라 사용자에게 upgrade·복구·설치 방법과 바로 사용할 요청 예시를 먼저 권고합니다. 이미 적용을 요청받았다면 승인 범위에서 수행하며, 최신 여부를 확인하지 못한 경우 업데이트가 있다고 단정하지 않습니다.
+설치 점검에서 오래된 하네스, 필수 결합 지침 누락, 선택한 method provider의 미설치/비활성을 확인하면 `docs/guide/superpowers-integration.md`의 Upgrade Recommendations에 따라 사용자에게 upgrade·복구·설치 방법과 바로 사용할 요청 예시를 먼저 권고합니다. 이미 적용을 요청받았다면 승인 범위에서 수행하며, 최신 여부를 확인하지 못한 경우 업데이트가 있다고 단정하지 않습니다.
 
-Execution method: follow `docs/guide/superpowers-integration.md` (configurable method provider, default Superpowers; a missing provider is recorded as a lower verification grade and does not block harness work).
+Execution method: follow `docs/guide/execution-method.md` (configurable method provider; the default `native` provider is the AI tool's built-in planning, review, and verification, and Superpowers is optional).
 
 ### Board HTML delivery — current contract
 

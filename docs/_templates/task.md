@@ -172,7 +172,7 @@ tags:
 
 `document-harness.yaml`이 `orchestrator.surface_owners.wbs_progress: orchestrator`를 선언하면 아래 표 대신 `- Orchestrator Ref: <system>:<locator>` 한 줄로 orchestrator의 마일스톤·WBS를 가리킬 수 있습니다. 이때 진행률 완료 판정은 orchestrator가 소유하며, 표와 참조를 함께 두어 이중 원장을 만들지 않습니다. 하네스 소유이면 표를 유지합니다.
 
-Superpowers 실행 계획이 필요하면 해당 계획 ref와 각 검증 가능한 단계의 산출물·검사를 아래 `W#` 마일스톤에 연결합니다. 현재 task/checkpoint가 의도 확인, 설계 결정, 계획 실행, 완료 검증 중 어디까지 근거로 닫혔는지 기록합니다.
+별도 실행 계획이 필요하면 해당 계획 ref와 각 검증 가능한 단계의 산출물·검사를 아래 `W#` 마일스톤에 연결합니다. 현재 task/checkpoint가 의도 확인, 설계 결정, 계획 실행, 완료 검증 중 어디까지 근거로 닫혔는지 기록합니다.
 
 | ID | Work Item | Status | Progress | Notes |
 | --- | --- | --- | --- | --- |

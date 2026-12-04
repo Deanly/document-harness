@@ -21,9 +21,9 @@ Treat this skill as a repository-local router, not a new authority source. Follo
 
 Read only the exact policy, design, guide, and validator refs selected by those entrypoints. Direct-read files changed in the current task or whose retrieval freshness is uncertain.
 
-## Superpowers Method
+## Execution Method
 
-For delivery work, read `docs/guide/superpowers-integration.md` and follow its **Intent To Completion** sequence with the applicable installed Superpowers skills. Connect the understood outcome to task goals, the design to an exact reference, the implementation plan to WBS milestones, and fresh verification to checkpoint evidence and Goal Verification. Resume from the last evidenced milestone. A skill name alone is not completion evidence, and this router grants no new approval or domain authority. The provider is configurable (`document-harness.yaml` `method`); when it is missing, continue harness work and record `method_grade: unavailable` as the guide describes.
+For delivery work, read `docs/guide/execution-method.md` and make sure its **Intent To Completion** results exist for the task: the understood outcome in the task goals, the design as an exact reference, the plan as WBS milestones, and fresh verification in checkpoint evidence and Goal Verification. The default provider is `native` (the tool's built-in planning, review, and verification); Superpowers is optional. Resume from the last evidenced milestone. A skill or command name alone is not completion evidence, and this router grants no new approval or domain authority.
 
 ## Operate Safely
 

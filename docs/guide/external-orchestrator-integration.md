@@ -139,7 +139,7 @@ orchestrator가 시간·호출 횟수 강제 종료를 두지 않고 스스로 �
 
 ## Method Provider
 
-계정·세션 전환으로 작업 방법 플러그인(기본 Superpowers)의 설치 상태가 세션마다 다를 수 있습니다. 하네스는 provider가 없을 때 실행을 막지 않고 checkpoint `method_grade: unavailable`로 기록합니다(기본 `method.on_unavailable: record-lower-grade`). 반드시 provider가 있어야 하는 저장소만 `block`을 선택합니다. 다른 provider를 쓰면 `method.provider`에 그 식별자를 적고, provider를 쓰지 않으면 `none`과 `method_grade: not-applicable`을 씁니다. 계약은 `docs/guide/superpowers-integration.md`의 Method Provider입니다.
+계정·세션 전환으로 작업 방법 플러그인(예: Superpowers)의 설치 상태가 세션마다 다를 수 있습니다. 하네스는 provider가 없을 때 실행을 막지 않고 checkpoint `method_grade: unavailable`로 기록합니다(기본 `method.on_unavailable: record-lower-grade`). 반드시 provider가 있어야 하는 저장소만 `block`을 선택합니다. 다른 provider를 쓰면 `method.provider`에 그 식별자를 적고, provider를 쓰지 않으면 `none`과 `method_grade: not-applicable`을 씁니다. 계약은 `docs/guide/superpowers-integration.md`의 Method Provider입니다.
 
 ## Silverstone Agent Lab Binding
 
@@ -180,7 +180,7 @@ Silverstone Agent Lab은 이 계약의 첫 참조 binding입니다. 하네스 �
 - `docs/governance/policy-to-evidence.md`: External Orchestrator Approval Ledger
 - `docs/architecture/execution-loop-plane.md`: Multi-Actor Checkpoints, Orchestrator-Owned Surfaces, budget modes
 - `docs/guide/ddd-domain-design.md`: Authority Order With An External Orchestrator
-- `docs/guide/superpowers-integration.md`: Method Provider
+- `docs/guide/execution-method.md`: Method Provider
 - `docs/schemas/external-authority-ref.schema.json`, `docs/schemas/role-contract.schema.json`
 - `docs/_templates/document-harness.yaml`, `docs/_templates/roles/`, `docs/_templates/execution-assignment-checkpoint.md`
 

@@ -154,8 +154,9 @@ test("all lifecycle schemas, release manifest, and adoption templates are valid 
   }
 });
 
-test("Superpowers method contract connects intent, design, milestones, and completion", () => {
-  const guide = readFileSync(path.join(ROOT, "docs/guide/superpowers-integration.md"), "utf8");
+test("method contract connects intent, design, milestones, and completion", () => {
+  const guide = readFileSync(path.join(ROOT, "docs/guide/execution-method.md"), "utf8");
+  const superpowers = readFileSync(path.join(ROOT, "docs/guide/superpowers-integration.md"), "utf8");
   const execute = readFileSync(path.join(ROOT, "docs/EXECUTE.md"), "utf8");
   const executeTemplate = readFileSync(path.join(ROOT, "docs/_templates/adoption/execute.md"), "utf8");
   const skill = readFileSync(path.join(ROOT, ".agents/skills/operate-document-harness/SKILL.md"), "utf8");
@@ -167,12 +168,14 @@ test("Superpowers method contract connects intent, design, milestones, and compl
     assert.match(checkpoint, new RegExp(`- ${phase}:`));
   }
   for (const entry of [execute, executeTemplate]) {
-    assert.match(entry, /## Superpowers Method Gate/);
+    assert.match(entry, /## Method Gate/);
   }
-  assert.match(skill, /## Superpowers Method/);
-  assert.match(guide, /superpowers:brainstorming/);
-  assert.match(guide, /superpowers:writing-plans/);
-  assert.match(guide, /superpowers:verification-before-completion/);
+  assert.match(skill, /## Execution Method/);
+  assert.match(guide, /provider: native/);
+  // Superpowers stays documented as an optional provider.
+  assert.match(superpowers, /superpowers:brainstorming/);
+  assert.match(superpowers, /superpowers:writing-plans/);
+  assert.match(superpowers, /superpowers:verification-before-completion/);
 });
 
 test("plan is deterministic and does not change target bytes, index, runtime, or home", (t) => {

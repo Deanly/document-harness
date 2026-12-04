@@ -33,7 +33,7 @@ domain_supervision_refs: []
 domain_decision_refs: []
 method_grade:
 budget:
-  mode: enforced
+  mode: advisory
   iterations_used: 0
   iterations_max: 10
   elapsed_minutes: 0
@@ -106,7 +106,7 @@ task 입력과 필요한 authority가 준비되어 있어야 합니다.
 
 - 없음
 
-## Superpowers Method Evidence
+## Method Evidence
 
 `method_grade`는 이번 세션의 작업 방법 적용 등급입니다: `verified`(provider 스킬을 읽고 적용), `partial`(일부 단계만 적용, 이유 기록), `unavailable`(provider 없음 — 실행은 계속하되 하네스 근거로만 완료 판정), `not-applicable`(`method.provider: none`). 기록 전에는 비워 둘 수 있습니다.
 

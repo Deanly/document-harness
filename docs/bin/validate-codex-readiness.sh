@@ -124,34 +124,39 @@ require_file "$CODEX_HARNESS_SKILL_METADATA"
 require_file "$CLAUDE_HARNESS_SKILL"
 
 # Verify the distributed continuity/execution-method contract, not host plugin state.
+METHOD_GUIDE="$DOCS_DIR/guide/execution-method.md"
 SUPERPOWERS_GUIDE="$DOCS_DIR/guide/superpowers-integration.md"
+require_file "$METHOD_GUIDE"
 require_file "$SUPERPOWERS_GUIDE"
 for surface in "$AGENTS_FILE" "$AGENTS_TEMPLATE" "$DOCS_DIR/_templates/adoption/agents.md" "$CLAUDE_FILE" "$CLAUDE_TEMPLATE" "$ADOPTION_ENTRY" "$EXECUTION_ENTRY" "$DOCS_DIR/_templates/adoption/adopt.md" "$DOCS_DIR/_templates/adoption/execute.md" "$CODEX_GUIDE"; do
-  require_contains "$surface" "docs/guide/superpowers-integration.md"
+  require_contains "$surface" "docs/guide/execution-method.md"
 done
-for marker in 'superpowers:using-superpowers' 'SUPERPOWERS_UNAVAILABLE' '## Responsibility' '## Intent To Completion' '| Intent |' '| Design |' '| Milestones |' '| Completion |' '## Resume' '## Evidence' '## Skill Routing' '## Upgrade Recommendations'; do
+# The method provider contract lives in one guide; the default provider is the
+# AI tool's native planning/review/verification.
+for marker in '## Method Provider' 'provider: native' 'on_unavailable' 'method_grade: unavailable' 'METHOD_PROVIDER_UNAVAILABLE' \
+  '## Responsibility' '## Intent To Completion' '| Intent |' '| Design |' '| Milestones |' '| Completion |' '## Resume' '## Evidence'; do
+  require_contains "$METHOD_GUIDE" "$marker"
+done
+# Superpowers is an optional provider with its own skill mapping.
+for marker in 'superpowers:using-superpowers' 'SUPERPOWERS_UNAVAILABLE' '## Skill Routing' '## Upgrade Recommendations' 'docs/guide/execution-method.md'; do
   require_contains "$SUPERPOWERS_GUIDE" "$marker"
 done
 for surface in "$EXECUTION_ENTRY" "$DOCS_DIR/_templates/adoption/execute.md"; do
-  require_contains "$surface" '## Superpowers Method Gate'
+  require_contains "$surface" '## Method Gate'
   require_contains "$surface" 'method_grade'
 done
-# The method provider contract lives in one guide; entry surfaces carry only a
-# short reference instead of the duplicated dependency paragraph.
-for marker in '## Method Provider' 'on_unavailable' 'method_grade: unavailable' 'METHOD_PROVIDER_UNAVAILABLE'; do
-  require_contains "$SUPERPOWERS_GUIDE" "$marker"
-done
 for surface in "$REPO_ROOT/README.md" "$AGENTS_FILE" "$AGENTS_TEMPLATE" "$DOCS_DIR/_templates/adoption/agents.md" "$CLAUDE_FILE" "$CLAUDE_TEMPLATE" "$ADOPTION_ENTRY" "$EXECUTION_ENTRY" "$DOCS_DIR/_templates/adoption/adopt.md" "$DOCS_DIR/_templates/adoption/execute.md" "$CODEX_GUIDE"; do
-  if grep -Fq 'Superpowers is a required execution-method dependency' "$surface"; then
-    echo "error: ${surface#$REPO_ROOT/} duplicates the method provider contract; reference docs/guide/superpowers-integration.md instead" >&2
+  if grep -Fq 'Superpowers is a required execution-method dependency' "$surface" || grep -Fq 'Superpowers is required' "$surface"; then
+    echo "error: ${surface#$REPO_ROOT/} makes Superpowers mandatory; reference docs/guide/execution-method.md instead" >&2
     exit 1
   fi
 done
 for template in "$DOCS_DIR/_templates/execution-checkpoint.md" "$DOCS_DIR/_templates/execution-assignment-checkpoint.md"; do
   require_contains "$template" 'method_grade:'
 done
-require_contains "$CODEX_HARNESS_SKILL" '## Superpowers Method'
-require_contains "$DOCS_DIR/_templates/execution-checkpoint.md" '## Superpowers Method Evidence'
+require_contains "$CODEX_HARNESS_SKILL" '## Execution Method'
+require_contains "$DOCS_DIR/_templates/execution-checkpoint.md" '## Method Evidence'
+require_contains "$DOCS_DIR/releases/document-harness-v1.json" '"sourcePath": "docs/guide/execution-method.md"'
 require_contains "$DOCS_DIR/releases/document-harness-v1.json" '"sourcePath": "docs/guide/superpowers-integration.md"'
 
 entry_bytes() {

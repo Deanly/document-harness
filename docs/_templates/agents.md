@@ -13,7 +13,7 @@
 
 ## Codex Workflow
 
-- Execution method: follow `docs/guide/superpowers-integration.md` (method provider contract). It improves how work is done; it never grants authority.
+- Execution method: follow `docs/guide/execution-method.md` (method provider contract; default `native`, the tool's built-in planning, review, and verification). It improves how work is done; it never grants authority.
 - Start by reading this file, then only the packet and documents your task needs: `docs/ADOPT.md` for adoption, `docs/EXECUTE.md` plus the current task/checkpoint and their exact refs for loop-enabled work.
 - Use the repository-local `operate-document-harness` skill for harness workflows. It routes to durable repository contracts and creates no authority; never install or update a user-global document-harness skill as part of this repository.
 - Treat mature-repository adoption as a no-write migration plan first. Preserve project-owned files and dirty tracked/untracked changes.
