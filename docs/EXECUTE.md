@@ -4,7 +4,7 @@ title: execute
 status: current
 owner: Codex
 created: 2026-07-15
-updated: 2026-11-26
+updated: 2026-12-05
 related_design:
   - docs/architecture/control-plane.md
   - docs/governance/policy-to-evidence.md
@@ -27,7 +27,7 @@ tags:
 - Status: current
 - Owner: Codex
 - Created: 2026-07-15
-- Updated: 2026-11-26
+- Updated: 2026-12-05
 - Related Design: docs/architecture/control-plane.md; docs/governance/policy-to-evidence.md; docs/governance/initiative-governance.md; docs/architecture/execution-loop-plane.md; docs/architecture/human-control-view-plane.md
 
 ## Purpose
@@ -197,6 +197,7 @@ handoff에는 최소한 goal, task/attempt/checkpoint revision, last valid evide
 
 ## Change Log
 
+- 2026-12-05: 2.0: 번호가 매겨진 고정 읽기 순서를 작업 단계별 Load Order로 바꾸고, Governance Gate를 governed 단계에 한정했으며, 작업 방법 기본값을 native로 바꿨다.
 - 2026-11-26: 역할별 minimal_profiles 진입, 예산 모드, method provider 등급과 snapshot export 참조를 반영하고 frontmatter/본문 날짜를 맞췄다.
 - 2026-08-19: 이미 정한 authority의 반복 승인을 금지하고 bounded agent discretion, human-readable decision package와 최소 범위 차단을 추가했다.
 - 2026-07-18: policy/guideline/initiative를 project/task 실행 전 mandatory governance gate로 추가하고 freshness, approval, lineage와 conflict stop을 고정했다.

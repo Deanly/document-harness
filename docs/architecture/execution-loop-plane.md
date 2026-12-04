@@ -5,7 +5,7 @@ status: current
 domain: execution
 owner: Codex
 created: 2026-07-15
-updated: 2026-11-26
+updated: 2026-12-05
 retrieval_class:
   - domain-current
 context:
@@ -36,7 +36,7 @@ tags:
 - Domain: execution
 - Owner: Codex
 - Created: 2026-07-15
-- Updated: 2026-11-26
+- Updated: 2026-12-05
 - Referenced By:
   - `docs/EXECUTE.md`
   - `docs/guide/execution-loop-operations.md`
@@ -450,6 +450,7 @@ approval_fence:
 
 ## Change Log
 
+- 2026-12-05: 2.0: 예산 모드 기본값을 advisory로 바꾸고 checkpoint 모드는 저장소 모드보다 약할 수 없게 했다.
 - 2026-11-26: opt-in per-assignment checkpoint layout, 파생 task loop_state, `role:<id>` next actor를 추가했다.
 - 2026-11-26: 외부 orchestrator가 진행 상태·WBS·결정 로그·현재 현황·예산을 소유할 수 있는 surface ownership 계약과 외부 식별자 연결을 추가했다.
 - 2026-08-19: decision economy, human-readable approval package, material-delta gate와 최소 action 범위 차단을 추가했다.

@@ -4,7 +4,7 @@ title: adopt-document-harness
 status: current
 owner:
 created: 2026-07-15
-updated: 2026-11-26
+updated: 2026-12-05
 related_design:
   - docs/architecture/harness-adoption-plane.md
   - docs/governance/policy-to-evidence.md
@@ -91,7 +91,7 @@ plan output은 target 밖의 이미 존재하는 directory에 둡니다. 그래�
 ```bash
 ./docs/bin/harness-adopt plan \
   --target <repository> \
-  --profile core,governance,view \
+  --profile core,governance \
   --output <outside-target>/adoption-plan.json
 
 ./docs/bin/harness-adopt apply \
@@ -105,9 +105,9 @@ plan output은 target 밖의 이미 존재하는 directory에 둡니다. 그래�
   --receipt <repository>/docs/receipts/harness-apply-<plan-prefix>.json
 ```
 
-지원 profile은 `core`, `governance`, `view`입니다. `core`는 adoption/Execute entrypoint뿐 아니라 reusable initiative/project/task/design/guide/report/QA template, terminology surface, `new-doc.sh`, execution/closeout validator와 `close-doc.sh`를 함께 설치합니다. `governance`는 `core`를, `view`는 `core`와 `governance`를 자동으로 포함합니다. plan은 사용자가 고른 `requestedProfiles`와 dependency를 해석한 실제 설치 집합 `profiles`를 별도로 기록합니다. 따라서 `--profile view`는 읽을 수 있는 단독 View에 필요한 세 profile 전체를 설치합니다.
+지원 profile은 `core`, `governance`, `view`입니다. `core`는 adoption/Execute entrypoint뿐 아니라 reusable initiative/project/task/design/guide/report/QA template, terminology surface, `new-doc.sh`, execution/closeout validator와 `close-doc.sh`를 함께 설치합니다. `governance`는 `core`를, `view`는 `core`와 `governance`를 자동으로 포함합니다. `view`(Board)는 2.0부터 선택 profile이며 `--profile core,governance,view`로 추가합니다. plan은 사용자가 고른 `requestedProfiles`와 dependency를 해석한 실제 설치 집합 `profiles`를 별도로 기록합니다. 따라서 `--profile view`는 읽을 수 있는 단독 View에 필요한 세 profile 전체를 설치합니다.
 
-부분 profile은 단계적 bootstrap에는 사용할 수 있지만 `MIGRATION_VERIFIED` 완료 상태를 주장할 수 없습니다. release verification의 `requiredProfiles`와 `requiredInstalledPaths`가 모두 설치되고 검증된 경우에만 완료 판정을 허용합니다. release `document-harness-public-v1@1.9.0`은 이 dependency/verification closure와 schema, CLI/library, repository-local skill, reusable authoring core, AI Domain Expert supervision gate와 versioned reference View bytes를 `docs/releases/document-harness-v1.json`에서 pin합니다.
+부분 profile은 단계적 bootstrap에는 사용할 수 있지만 `MIGRATION_VERIFIED` 완료 상태를 주장할 수 없습니다. release verification의 `requiredProfiles`와 `requiredInstalledPaths`가 모두 설치되고 검증된 경우에만 완료 판정을 허용합니다. 완료 판정에 필요한 profile은 `core`와 `governance`이고, `view`를 설치했다면 그 gate도 함께 통과해야 합니다. release `document-harness-public-v1@2.0.0`은 이 dependency/verification closure와 schema, CLI/library, repository-local skill, reusable authoring core, AI Domain Expert supervision gate와 versioned reference View bytes를 `docs/releases/document-harness-v1.json`에서 pin합니다.
 
 ### Status Contract
 
@@ -257,6 +257,7 @@ upgrade에서 project-owned로 보존한 `AGENTS.md`, `CLAUDE.md`, `new-doc.sh`,
 
 ## Change Log
 
+- 2026-12-05: 2.0: Board(view)를 선택 profile로 바꾸고 완료 판정에 필요한 profile을 core·governance로 줄였다.
 - 2026-11-26: method provider 짧은 참조로 바꾸고 폐기된 서버·포트 규칙과 덮어쓰기 문구를 제거했다.
 - 2026-07-15: new/mature/versioned adoption routing, ownership-aware plan/apply, policy extraction과 repo-local View handoff를 reusable entrypoint로 추가했다.
 - 2026-07-16: canonical project skill과 thin Claude adapter를 repository별 initialize/migrate output으로 추가하고 global install을 금지했다.

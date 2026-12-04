@@ -5,7 +5,7 @@ status: current
 domain: human-view
 owner: Codex
 created: 2026-07-15
-updated: 2026-11-26
+updated: 2026-12-05
 retrieval_class:
   - domain-current
 context:
@@ -39,7 +39,7 @@ tags:
 - Domain: human-view
 - Owner: Codex
 - Created: 2026-07-15
-- Updated: 2026-11-26
+- Updated: 2026-12-05
 - Referenced By:
   - `docs/guide/human-control-view.md`
 - Related Design: `docs/architecture/execution-loop-plane.md`; `docs/governance/policy-to-evidence.md`
@@ -360,6 +360,7 @@ alert는 현재 발생 중이고 사용자가 완화할 수 있는 증상에 한
 
 ## Change Log
 
+- 2026-12-05: 2.0: Board를 선택 profile로 바꾸고 변경마다 재생성하는 의무를 없앴다.
 - 2026-11-26: 폐기된 서버·polling·SSE 운영 규칙과 "이 계약이 우선" 덮어쓰기 문구를 제거하고 standalone HTML·snapshot JSON export를 유일한 전달 계약으로 정리했다.
 - 2026-07-15: execution-loop-plane에서 projector, snapshot API, SSE, freshness, security, runtime, observability와 view acceptance 책임을 분리했다.
 - 2026-07-16: repository별 정적 identity, five top tabs, cross-tab snapshot fence, refresh-stable interaction과 local semantic asset profile을 고정했다.

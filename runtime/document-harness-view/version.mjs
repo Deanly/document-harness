@@ -1,1 +1,1 @@
-export const REFERENCE_VIEW_VERSION = "1.9.0";
+export const REFERENCE_VIEW_VERSION = "2.0.0";

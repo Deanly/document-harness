@@ -5,7 +5,7 @@ status: current
 governance_role: operational-guidance
 owner: document-harness maintainers
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-05
 related_project: []
 related_task: []
 related_design:
@@ -28,7 +28,7 @@ tags:
 - Type: guide
 - Governance Role: operational-guidance
 - Created: 2026-11-26
-- Updated: 2026-11-26
+- Updated: 2026-12-05
 - Related Project:
 - Related Task:
 - Related Design: docs/governance/policy-to-evidence.md; docs/architecture/execution-loop-plane.md; docs/architecture/harness-adoption-plane.md
@@ -186,4 +186,5 @@ Silverstone Agent Lab은 이 계약의 첫 참조 binding입니다. 하네스 �
 
 ## Change Log
 
+- 2026-12-05: 2.0: method provider 계약 참조를 execution-method.md로 옮겼다.
 - 2026-11-26: 외부 orchestrator 연동 guide를 만들고 외부 승인 원장, surface ownership, provisional 발급, 다중 작업자 checkpoint, 예산 모드, 역할 계약, 기계 판독 출력, method provider, 설정 예시와 Silverstone Agent Lab binding을 정리했다.

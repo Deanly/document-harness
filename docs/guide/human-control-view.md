@@ -4,7 +4,7 @@ title: human-control-view
 status: current
 owner: Codex
 created: 2026-07-15
-updated: 2026-11-26
+updated: 2026-12-05
 related_project: []
 related_task: []
 related_design:
@@ -33,7 +33,7 @@ tags:
 - Status: current
 - Owner: Codex
 - Created: 2026-07-15
-- Updated: 2026-11-26
+- Updated: 2026-12-05
 - Related Project:
 - Related Task:
 - Related Design: docs/architecture/control-plane.md; docs/architecture/execution-loop-plane.md; docs/architecture/human-control-view-plane.md; docs/governance/policy-to-evidence.md
@@ -561,6 +561,7 @@ local-only는 authentication과 browser-origin threat를 생략할 근거가 아
 
 ## Change Log
 
+- 2026-12-05: 2.0: Board를 선택 기능으로 바꾸고 변경마다 재생성하는 의무를 없앴다.
 - 2026-11-26: 폐기된 서버 시작·포트·polling·SSE 운영 규칙과 덮어쓰기 문구를 제거하고 export 기반 운영과 `export --json` snapshot을 정리했다.
 - 2026-08-19: material-delta approval gate, 사람용 decision package와 opaque phrase 비의존 승인 UX를 추가했다.
 - 2026-07-15: read-only local view, information architecture, attention, policy trace, freshness, SSE/polling, approval workflow, security 운영 기준을 생성했다.

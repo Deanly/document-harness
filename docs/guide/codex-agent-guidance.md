@@ -4,7 +4,7 @@ title: codex-agent-guidance
 status: current
 owner:
 created: 2026-05-09
-updated: 2026-11-26
+updated: 2026-12-05
 related_project: []
 related_task: []
 related_design:
@@ -27,7 +27,7 @@ tags:
 
 - Type: guide
 - Created: 2026-05-09
-- Updated: 2026-11-26
+- Updated: 2026-12-05
 - Related Project:
 - Related Task:
 - Related Design: docs/architecture/control-plane.md; docs/architecture/retrieval-plane.md
@@ -180,6 +180,7 @@ Codex can run multiple threads, but two concurrent tasks should not modify the s
 
 ## Change Log
 
+- 2026-12-05: 2.0: 작업 방법 기본값 native, 선택 Board를 반영했다.
 - 2026-11-26: 진입 지침 크기 상한, method provider 짧은 참조와 export 기반 Board 별칭을 반영했다.
 - 2026-08-19: Codex decision economy, bounded implementation discretion, human-readable approval requests와 최소 범위 차단을 root guidance contract에 추가했다.
 - 2026-05-09: Codex-facing AGENTS.md, prompt shape, and readiness validator contract added.

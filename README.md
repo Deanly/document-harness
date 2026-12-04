@@ -64,6 +64,25 @@ The Board is an optional standalone HTML document (`view` profile). When you wan
 - `docs/bin/validate-closeout.sh`: `done` 전환 전 목표 달성 여부를 검증하는 스크립트
 - `docs/bin/close-doc.sh`: 검증을 통과한 Project/Task만 `done`으로 닫고, coordinated document/register/receipt workflow 전에는 Initiative 종료를 거부하는 스크립트
 
+
+## 2.0에서 바뀐 것
+
+2.0은 절차를 줄이고, 꼭 지켜야 할 규칙만 hook과 검증으로 강제합니다. 1.x 설치를 올릴 때 아래 기본값이 달라집니다.
+
+| 항목 | 1.x | 2.0 | 예전 동작으로 되돌리기 |
+| --- | --- | --- | --- |
+| Board | 변경마다 `human-view export` 필수, 설치 검증에 `view` 필요 | 선택 profile. 요청할 때만 생성 | `--profile core,governance,view`, `view.enabled: true` |
+| 예산 | 10회·60분 도달 시 중단 강제 | 기록·경고만(`advisory`). 같은 검사 3회 연속 실패 시 사람 호출 | `execution_loop.budget_mode: enforced` |
+| 작업 방법 | Superpowers 기본 | `native`(도구 내장 계획·리뷰·검증) | `method.provider: superpowers` |
+| 절차 | 모든 작업이 전체 절차 | `light`/`standard`/`governed` 중 가장 가벼운 단계 | `process.minimum_tier: governed` |
+| 강제 | 지침 문장 | hook(`docs/bin/harness-guard`)과 `./docs/bin/verify` | `enforcement.guard.protect`로 범위 조정 |
+| 검증 | 검증기 12개를 각각 실행, `rg` 필요 | `./docs/bin/verify --changed` / `--all`, `rg` 불필요 | 개별 `validate-*.sh`는 그대로 사용 가능 |
+
+- 새 문서: [Process tiers](docs/guide/process-tiers.md), [Execution method](docs/guide/execution-method.md), [Enforcement and verification](docs/guide/enforcement-and-verification.md), [Harness maintenance](docs/guide/harness-maintenance.md)
+- 새 명령: `./docs/bin/verify`, `./docs/bin/harness-guard`, `./docs/bin/checkpoint-state`, `./docs/bin/doc-garden`
+- 작업별 skill: `harness-adopt`, `harness-issue`, `harness-checkpoint`, `harness-closeout`, `harness-domain-review`
+- 1.9.0의 외부 orchestrator 계약, 사람 승인 영수증, 도메인 권위, 목표 고정은 그대로입니다.
+
 ## Quick Start
 
 ### Public Distribution Source

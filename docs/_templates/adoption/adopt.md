@@ -35,14 +35,14 @@ Board는 선택 기능(`view` 프로필)입니다. 사람이 Board를 요청했�
 - `governance`: `core` + source-linked policy/guideline catalog, initiative bootstrap과 human-review contract
 - `view`: `core` + `governance` + independent read-only Human Control View
 
-`view` 선택은 dependency를 포함한 full profile을 설치합니다. partial profile은 `MIGRATION_VERIFIED`를 주장할 수 없습니다.
+`view`(Board)는 선택 profile이며 `--profile core,governance,view`로 추가합니다. `MIGRATION_VERIFIED`에는 `core`와 `governance`가 필요하고, `view`를 설치했다면 그 gate도 통과해야 합니다.
 
 ## Lifecycle
 
 plan output은 target 밖의 이미 존재하는 directory에 둡니다.
 
 ```bash
-./docs/bin/harness-adopt plan --target <repository> --profile core,governance,view --output <outside-target>/adoption-plan.json
+./docs/bin/harness-adopt plan --target <repository> --profile core,governance --output <outside-target>/adoption-plan.json
 ./docs/bin/harness-adopt apply --plan <outside-target>/adoption-plan.json --expect-plan-hash <planHash>
 ./docs/bin/harness-adopt verify --target <repository>
 ./docs/bin/harness-adopt rollback --receipt <repository>/docs/receipts/harness-apply-<plan-prefix>.json
@@ -141,5 +141,6 @@ View freshness나 apply success만으로 migration을 verified 처리하지 않�
 
 ## Change Log
 
+- document-harness 2.0: Board(view)를 선택 profile로 바꿨다.
 - document-harness adoption: installed reusable authoring, execution, governance와 View lifecycle을 정리했습니다.
 - mature repository initiative bootstrap: unapproved source-backed candidate 또는 explicit extraction gap/attention을 필수화했습니다.

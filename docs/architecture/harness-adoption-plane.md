@@ -5,7 +5,7 @@ status: current
 domain: harness-adoption
 owner:
 created: 2026-07-15
-updated: 2026-11-26
+updated: 2026-12-05
 retrieval_class:
   - domain-current
 context:
@@ -77,7 +77,7 @@ baseline이 없는 same-name file은 modified 여부를 추측할 수 없으므�
 public v1 command surface:
 
 ```bash
-./docs/bin/harness-adopt plan --target <repository> --profile core,governance,view --output <outside-target>/adoption-plan.json
+./docs/bin/harness-adopt plan --target <repository> --profile core,governance --output <outside-target>/adoption-plan.json
 ./docs/bin/harness-adopt apply --plan <outside-target>/adoption-plan.json --expect-plan-hash <planHash>
 ./docs/bin/harness-adopt verify --target <repository>
 ./docs/bin/harness-adopt rollback --receipt <repository>/docs/receipts/harness-apply-<plan-prefix>.json
@@ -393,6 +393,7 @@ bootstrap session에서 skill을 새로 추가한 경우 현재 agent는 file을
 
 ## Change Log
 
+- 2026-12-05: 2.0: view를 선택 profile로 바꾸고 core gate(execution-loop)와 profile별 gate를 분리했다.
 - 2026-11-26: profile의 `bind_host`/`port_mode`를 `delivery: standalone-html`로 바꾸고 서버 전달 규칙을 제거했다.
 - 2026-07-15: initialize/migrate/upgrade 분리, ownership-aware plan/apply, governance extraction, repo-local View auto-port와 continuous quality handoff 계약을 생성했다.
 - 2026-07-16: repository-local `operate-document-harness` canonical skill, thin Claude adapter, bootstrap reload와 no-global-install contract를 추가했다.

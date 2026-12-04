@@ -133,5 +133,6 @@ handoff에는 goal, task/checkpoint revision, last valid evidence, next actor/ac
 
 ## Change Log
 
+- document-harness 2.0: 작업 단계별 Load Order와 native 작업 방법 기본값을 반영했다.
 - document-harness adoption: 기존 결정 재사용, bounded agent discretion, human-readable approval package와 최소 범위 차단을 설치 계약에 추가했습니다.
 - document-harness adoption: installed command closure만 사용하는 repository-local execution entrypoint를 생성했습니다.
