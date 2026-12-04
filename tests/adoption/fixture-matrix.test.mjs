@@ -385,9 +385,13 @@ test("[governance-fixture-matrix] source classes survive lifecycle without AI se
   assert.equal(applied.status, "INSTALLED_AWAITING_REVIEW");
   const partialVerification = verifyTarget({ target });
   // Since 2.0 the Board (view profile) is optional: core + governance is a
-  // complete verification profile and only human review remains.
-  assert.equal(partialVerification.status, "INSTALLED_AWAITING_REVIEW");
-  assert.equal(partialVerification.findings.some(({ code }) => code === "VERIFICATION_PROFILE_INCOMPLETE"), false);
+  // complete verification profile. This fixture stays unverified only because
+  // its project-owned AGENTS.md lacks the current authoring contract.
+  assert.equal(partialVerification.status, "INSTALLED_NOT_VERIFIED");
+  assert.deepEqual(
+    [...new Set(partialVerification.findings.map(({ code }) => code))],
+    ["LEGACY_GOVERNANCE_AUTHORING_CONTRACT"],
+  );
   const catalogFile = path.join(target, "docs/_indexes/governance-catalog.json");
   const catalog = loadJson(catalogFile);
 
