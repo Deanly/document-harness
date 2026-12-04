@@ -42,21 +42,11 @@
 ## Verification Commands
 
 ```bash
-./docs/bin/validate-codex-readiness.sh
-./docs/bin/validate-harness-foundation.sh
-./docs/bin/validate-harness-adoption.sh
-./docs/bin/validate-doc-retrieval.sh
-./docs/bin/validate-domain-design.sh --all
-./docs/bin/validate-domain-lineage.sh --all
-./docs/bin/validate-domain-supervision.sh --all
-./docs/bin/validate-execution-loop.sh --all
-./docs/bin/validate-closeout.sh --all
-./docs/bin/validate-external-approval.sh --all
-./docs/bin/validate-doc-metadata.sh --all
-git diff --check
+./docs/bin/verify --changed   # checks selected by the changed files; run before ending a turn
+./docs/bin/verify --all       # every check; run before release or handoff
 ```
 
-Every validator accepts `--json`. When changing only a focused script or template, still run `./docs/bin/validate-codex-readiness.sh` if feasible.
+`verify` prints what failed and how to fix it; `--json` gives one report. Single validators such as `./docs/bin/validate-execution-loop.sh --all` remain available (`./docs/bin/verify --list`). Hooks in `.claude/settings.json` and `.codex/hooks.json` run `docs/bin/harness-guard`: edits to `docs/design/`, human approval receipts, and the enforcement layer need a person, and a turn does not end while `verify --changed` fails (`docs/guide/enforcement-and-verification.md`).
 
 ## Done Criteria
 

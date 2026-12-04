@@ -39,20 +39,7 @@ jobs:
           git config --global user.email "ci@example.invalid"
 
       - name: Repository validators
-        run: |
-          ./docs/bin/validate-codex-readiness.sh
-          ./docs/bin/validate-harness-foundation.sh
-          ./docs/bin/validate-harness-adoption.sh
-          ./docs/bin/validate-doc-retrieval.sh
-          ./docs/bin/validate-domain-design.sh --all
-          ./docs/bin/validate-domain-lineage.sh --all
-          ./docs/bin/validate-domain-supervision.sh --all
-          ./docs/bin/validate-execution-loop.sh --all
-          ./docs/bin/validate-closeout.sh --all
-          ./docs/bin/validate-document-bridge.sh --all
-          ./docs/bin/validate-external-approval.sh --all
-          ./docs/bin/validate-doc-metadata.sh --all
-          git diff --check
+        run: ./docs/bin/verify --all
 
       - name: Reference View runtime tests
         run: node --test runtime/document-harness-view/test/*.test.mjs

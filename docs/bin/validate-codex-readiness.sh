@@ -274,10 +274,29 @@ require_contains "$AGENTS_FILE" 'never install or update a user-global document-
 require_contains "$AGENTS_TEMPLATE" 'never install or update a user-global document-harness skill'
 require_contains "$AGENTS_FILE" './docs/bin/validate-execution-loop.sh --all'
 require_contains "$AGENTS_TEMPLATE" './docs/bin/validate-execution-loop.sh --all'
-require_contains "$AGENTS_FILE" './docs/bin/validate-harness-adoption.sh'
-require_contains "$AGENTS_TEMPLATE" './docs/bin/validate-harness-adoption.sh'
-require_contains "$AGENTS_FILE" './docs/bin/validate-domain-design.sh --all'
-require_contains "$AGENTS_TEMPLATE" './docs/bin/validate-domain-design.sh --all'
+# Entry instructions route verification through the single verify entrypoint,
+# which must know every validator the entry documents used to list.
+for verify_contract in './docs/bin/verify --changed' './docs/bin/verify --all' 'docs/bin/harness-guard' 'docs/guide/enforcement-and-verification.md'; do
+  require_contains "$AGENTS_FILE" "$verify_contract"
+  require_contains "$AGENTS_TEMPLATE" "$verify_contract"
+done
+for enforcement_file in "$DOCS_DIR/bin/verify" "$DOCS_DIR/bin/harness-guard"; do
+  require_file "$enforcement_file"
+  [[ -x "$enforcement_file" ]] || { echo "error: ${enforcement_file#$REPO_ROOT/} must be executable" >&2; exit 1; }
+done
+for enforcement_file in "$DOCS_DIR/lib/verify.mjs" "$DOCS_DIR/lib/harness-guard.mjs" "$DOCS_DIR/guide/enforcement-and-verification.md" \
+  "$DOCS_DIR/_templates/hooks/claude-settings.json" "$DOCS_DIR/_templates/hooks/codex-hooks.json" "$REPO_ROOT/.claude/agents/ai-domain-expert.md"; do
+  require_file "$enforcement_file"
+done
+for validator_script in validate-harness-adoption.sh validate-domain-design.sh validate-domain-lineage.sh validate-domain-supervision.sh \
+  validate-execution-loop.sh validate-closeout.sh validate-external-approval.sh validate-doc-metadata.sh validate-doc-retrieval.sh \
+  validate-harness-foundation.sh validate-codex-readiness.sh validate-document-bridge.sh; do
+  require_contains "$DOCS_DIR/lib/verify.mjs" "\"$validator_script\""
+done
+for hook_settings in "$DOCS_DIR/_templates/hooks/claude-settings.json" "$DOCS_DIR/_templates/hooks/codex-hooks.json"; do
+  require_contains "$hook_settings" 'harness-guard pre-tool'
+  require_contains "$hook_settings" 'harness-guard stop'
+done
 require_contains "$AGENTS_FILE" 'docs/design/` is reserved for DDD domain-model truth'
 require_contains "$AGENTS_TEMPLATE" 'docs/design/` is reserved for DDD domain-model truth'
 for board_contract in "$AGENTS_FILE" "$AGENTS_TEMPLATE" "$DOCS_DIR/_templates/adoption/agents.md" "$CODEX_HARNESS_SKILL" "$DOCS_DIR/guide/human-control-view.md" "$HUMAN_VIEW_DESIGN"; do

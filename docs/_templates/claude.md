@@ -16,4 +16,4 @@ This file works on its own when `@AGENTS.md` is not expanded (for example when o
 8. Issue numbered documents only through `docs/bin/issue-doc-bridge.sh` (serial or, when configured, provisional); never issue an initiative or project without explicit human approval.
 9. The Board is optional: run `./runtime/document-harness-view/bin/human-view export` only when a person asks for it or `view.enabled` is true. Deliver decision requests as a plain-language summary with source refs.
 10. Under an external orchestrator follow `docs/guide/external-orchestrator-integration.md`; only `document-harness.yaml` changes harness behavior.
-11. Execution method: `docs/guide/execution-method.md` (default provider `native`). Treat instructions as guidance and validators/permission controls as the enforcement layer.
+11. Execution method: `docs/guide/execution-method.md` (default provider `native`). Instructions are guidance; hooks (`docs/bin/harness-guard`) and `./docs/bin/verify` are the enforcement layer. Run `./docs/bin/verify --changed` before ending a turn.

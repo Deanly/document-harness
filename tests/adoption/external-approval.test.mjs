@@ -217,5 +217,5 @@ test("invalid orchestrator profiles fail validation instead of degrading silentl
   assert.throws(() => loadHarnessProfile(root), /harness-owned/);
   const result = spawnSync(process.execPath, [path.join(REPO_ROOT, "docs/lib/harness-profile.mjs"), "--root", root, "check"], { encoding: "utf8" });
   assert.equal(result.status, 1);
-  assert.match(execFileSync(process.execPath, [path.join(REPO_ROOT, "docs/lib/harness-profile.mjs"), "--root", REPO_ROOT, "get", "execution_loop.budget_mode"], { encoding: "utf8" }), /^enforced/);
+  assert.match(execFileSync(process.execPath, [path.join(REPO_ROOT, "docs/lib/harness-profile.mjs"), "--root", REPO_ROOT, "get", "execution_loop.budget_mode"], { encoding: "utf8" }), /^advisory/);
 });

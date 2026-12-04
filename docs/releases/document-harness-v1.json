@@ -324,6 +324,60 @@
       "profiles": ["core"]
     },
     {
+      "sourcePath": "docs/bin/harness-guard",
+      "targetPath": "docs/bin/harness-guard",
+      "profiles": ["core"],
+      "mode": "0755"
+    },
+    {
+      "sourcePath": "docs/bin/verify",
+      "targetPath": "docs/bin/verify",
+      "profiles": ["core"],
+      "mode": "0755"
+    },
+    {
+      "sourcePath": "docs/lib/harness-guard.mjs",
+      "targetPath": "docs/lib/harness-guard.mjs",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/lib/verify.mjs",
+      "targetPath": "docs/lib/verify.mjs",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/guide/enforcement-and-verification.md",
+      "targetPath": "docs/guide/enforcement-and-verification.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/_templates/hooks/claude-settings.json",
+      "targetPath": "docs/_templates/hooks/claude-settings.json",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/_templates/hooks/codex-hooks.json",
+      "targetPath": "docs/_templates/hooks/codex-hooks.json",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".claude/agents/ai-domain-expert.md",
+      "targetPath": ".claude/agents/ai-domain-expert.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/_templates/hooks/claude-settings.json",
+      "targetPath": ".claude/settings.json",
+      "profiles": ["core"],
+      "ownership": "project-owned"
+    },
+    {
+      "sourcePath": "docs/_templates/hooks/codex-hooks.json",
+      "targetPath": ".codex/hooks.json",
+      "profiles": ["core"],
+      "ownership": "project-owned"
+    },
+    {
       "sourcePath": "docs/bin/harness-adopt",
       "targetPath": "docs/bin/harness-adopt",
       "profiles": ["core"],
