@@ -42,7 +42,7 @@ tags:
 
 ### Board HTML delivery — current contract
 
-Board는 단일 HTML 파일로 전달합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행하고, 출력된 절대 경로의 `board.html`을 링크로 전달해 브라우저에서 직접 엽니다. 이 파일은 CSS·스크립트·검증된 스냅샷을 포함하며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 다시 열어야 하며, 생성에 실패하면 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. Board 열기·새로고침 요청은 export로 처리합니다. 예전 버전이 띄운 서버가 남아 있으면 신원을 확인하는 `human-view stop`으로만 종료합니다.
+Board는 선택 기능(`view` 프로필)입니다. 사람이 Board를 요청했거나 `document-harness.yaml`의 `view.enabled`가 `true`일 때만 `./runtime/document-harness-view/bin/human-view export`를 실행하고, 출력된 절대 경로의 `board.html`을 링크로 전달합니다. 변경할 때마다 Board를 재생성할 의무는 없으며, 결정 요청은 대화의 결정 요약과 원본 문서 ref로 전달합니다. 이 파일은 CSS·스크립트·검증된 스냅샷을 포함하며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 반영되지 않으므로 오래된 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. 예전 버전이 띄운 서버가 남아 있으면 신원을 확인하는 `human-view stop`으로만 종료합니다.
 
 이 guide는 repository 하나에 연결된 local view에서 project/task의 현재 위치, 사람의 행동이 필요한 attention, policy-to-task trace, evidence와 freshness를 빠르게 판단하는 운영 절차를 설명합니다.
 
@@ -428,7 +428,7 @@ Google SRE의 four golden signals을 다음처럼 적용합니다.
 
 ## Update Mechanism
 
-1. AI 도구는 meaningful action, validation, checkpoint, attention 변경 뒤와 사용자에게 전달하기 직전에 `human-view export`로 Board를 재생성합니다.
+1. Board는 선택 기능입니다. 사람이 Board를 요청했거나 `view.enabled`가 `true`일 때 AI 도구가 `human-view export`로 Board를 생성합니다.
 2. Board는 생성 시각(`generatedAt`)과 snapshot의 source fence를 표시합니다. 이후의 source 변경은 재생성 전까지 반영되지 않습니다.
 3. 사용자는 재생성된 `board.html`을 다시 엽니다. 같은 브라우저에서는 active tab, filter, search, expansion을 복원합니다.
 4. orchestrator는 `export --json`의 `snapshot.json`과 SHA-256으로 같은 snapshot을 읽습니다.

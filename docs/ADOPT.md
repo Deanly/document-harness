@@ -25,7 +25,7 @@ Execution method: follow `docs/guide/superpowers-integration.md` (configurable m
 
 ### Board HTML delivery — current contract
 
-Board는 단일 HTML 파일로 전달합니다. 정책·지침·추진안·도메인·checkpoint·근거를 변경한 후와 사용자에게 전달하기 직전에 `./runtime/document-harness-view/bin/human-view export`를 실행하고, 출력된 절대 경로의 `board.html`을 링크로 전달해 브라우저에서 직접 엽니다. 이 파일은 CSS·스크립트·검증된 스냅샷을 포함하며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 재생성 후 다시 열어야 하며, 생성에 실패하면 이전 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. Board 열기·새로고침 요청은 export로 처리합니다. 예전 버전이 띄운 서버가 남아 있으면 신원을 확인하는 `human-view stop`으로만 종료합니다.
+Board는 선택 기능(`view` 프로필)입니다. 사람이 Board를 요청했거나 `document-harness.yaml`의 `view.enabled`가 `true`일 때만 `./runtime/document-harness-view/bin/human-view export`를 실행하고, 출력된 절대 경로의 `board.html`을 링크로 전달합니다. 변경할 때마다 Board를 재생성할 의무는 없으며, 결정 요청은 대화의 결정 요약과 원본 문서 ref로 전달합니다. 이 파일은 CSS·스크립트·검증된 스냅샷을 포함하며 서버·포트·네트워크 없이 탭·검색·상세 보기를 제공합니다. 생성 시각 이후의 변경은 반영되지 않으므로 오래된 파일을 최신이라고 전달하지 않습니다. 원본 문서와 승인 영수증의 권위는 유지합니다. 예전 버전이 띄운 서버가 남아 있으면 신원을 확인하는 `human-view stop`으로만 종료합니다.
 
 이 문서는 새 repository 또는 이미 자체 문서 하네스가 있는 mature repository에 document-harness를 안전하게 적용하기 위한 단일 reusable entrypoint입니다.
 

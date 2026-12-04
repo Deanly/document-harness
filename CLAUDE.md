@@ -14,6 +14,6 @@ This file works on its own when `@AGENTS.md` is not expanded (for example when o
 6. Reuse fresh in-scope decisions; ask again only for a material delta or a human-only boundary, in plain language, never by demanding an opaque token or exact phrase.
 7. Keep lifecycle `status` separate from `loop_state`; update the checkpoint at meaningful boundaries; never weaken validators or shrink goals to finish.
 8. Issue numbered documents only through `docs/bin/issue-doc-bridge.sh` (serial or, when configured, provisional); never issue an initiative or project without explicit human approval.
-9. After changing governance, domain, checkpoint, or evidence, run `./runtime/document-harness-view/bin/human-view export` and share the printed `board.html` path.
+9. The Board is optional: run `./runtime/document-harness-view/bin/human-view export` only when a person asks for it or `view.enabled` is true. Deliver decision requests as a plain-language summary with source refs.
 10. Under an external orchestrator follow `docs/guide/external-orchestrator-integration.md`; only `document-harness.yaml` changes harness behavior.
 11. Execution method: `docs/guide/superpowers-integration.md`. Treat instructions as guidance and validators/permission controls as the enforcement layer.

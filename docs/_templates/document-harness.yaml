@@ -3,10 +3,11 @@
 schema_version: 1
 repository_id: "{{REPOSITORY_ID}}"
 source_root: .
+# The Board (view profile) is optional. Add "- view" and set view.enabled: true
+# only when people want the standalone HTML Board.
 profiles:
   - core
   - governance
-  - view
 installation_lock: docs/_indexes/harness-installation.yaml
 governance_catalog: docs/_indexes/governance-catalog.json
 initiative_register: docs/_indexes/initiative-register.json
@@ -17,8 +18,9 @@ agent_skill:
   claude_adapter_path: .claude/skills/operate-document-harness/SKILL.md
   global_install: false
 view:
-  enabled: true
-  # The Board is delivered as one standalone HTML file (human-view export).
+  enabled: false
+  # Optional. When enabled, the Board is one standalone HTML file produced on
+  # request by human-view export; it is never a required handoff step.
   delivery: standalone-html
   presentation:
     profile: single-repository-top-tabs-v3
@@ -51,9 +53,9 @@ view:
     execution: false
     approval: false
 quality:
-  fast: ./runtime/document-harness-view/bin/human-view doctor
-  full: ./runtime/document-harness-view/bin/human-view test
-  continuous: ./runtime/document-harness-view/bin/human-view snapshot
+  fast: ./docs/bin/verify --changed
+  full: ./docs/bin/verify --all
+  continuous: ./docs/bin/verify --changed --json
 adoption:
   default_mode: plan
   preserve_dirty_worktree: true

@@ -172,7 +172,7 @@ for claude_surface in "$CLAUDE_FILE" "$CLAUDE_TEMPLATE"; do
   fi
   # Self-contained core rules for runs that forward CLAUDE.md text without @imports.
   for core_marker in '## Core Rules' 'governance-authoring-assistance.md' 'ai-domain-expert' \
-    'docs/bin/issue-doc-bridge.sh' 'human-view export' 'never self-approves' 'context-packets.yaml' \
+    'docs/bin/issue-doc-bridge.sh' 'The Board is optional' 'never self-approves' 'context-packets.yaml' \
     'external-orchestrator-integration.md'; do
     require_contains "$claude_surface" "$core_marker"
   done

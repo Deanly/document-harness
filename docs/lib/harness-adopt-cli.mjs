@@ -30,7 +30,7 @@ function required(options, key) {
 function usage() {
   return [
     "Usage:",
-    "  harness-adopt plan --target <repository> --profile core,governance,view --output <plan.json>",
+    "  harness-adopt plan --target <repository> --profile core,governance[,view] --output <plan.json>",
     "  harness-adopt apply --plan <plan.json> --expect-plan-hash <sha256>",
     "  harness-adopt verify --target <repository>",
     "  harness-adopt rollback --receipt <apply-receipt.json>",

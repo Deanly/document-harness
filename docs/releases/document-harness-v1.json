@@ -780,7 +780,7 @@
   ],
   "verification": {
     "evidencePackPath": "docs/receipts/migration-evidence-pack.json",
-    "requiredProfiles": ["core", "governance", "view"],
+    "requiredProfiles": ["core", "governance"],
     "requiredInstalledPaths": [
       ".agents/skills/operate-document-harness/SKILL.md",
       ".claude/skills/operate-document-harness/SKILL.md",
@@ -822,7 +822,6 @@
       "docs/architecture/harness-language.md",
       "docs/architecture/execution-loop-plane.md",
       "docs/architecture/harness-adoption-plane.md",
-      "docs/architecture/human-control-view-plane.md",
       "docs/governance/initiative-governance.md",
       "docs/governance/policy-to-evidence.md",
       "docs/guide/ddd-domain-design.md",
@@ -835,7 +834,6 @@
       "docs/guide/umbrella-project-governance.md",
       "docs/guide/quality-axes.md",
       "docs/guide/qa-document-system.md",
-      "docs/guide/human-control-view.md",
       "docs/guide/repository-policy-extraction.md",
       "docs/initiatives/README.md",
       "docs/lib/initiative-authority.mjs",
@@ -849,9 +847,6 @@
       "docs/schemas/human-presentation-review-receipt.schema.json",
       "docs/schemas/initiative-activation-receipt.schema.json",
       "docs/schemas/initiative-register.schema.json",
-      "runtime/document-harness-view/bin/human-view",
-      "runtime/document-harness-view/lib/runtime-state.mjs",
-      "runtime/document-harness-view/server.mjs",
       "docs/lib/harness-profile.mjs",
       "docs/lib/external-approval.mjs",
       "docs/bin/validate-external-approval.sh",
@@ -868,12 +863,17 @@
       "docs/lib/doc-metadata.mjs"
     ],
     "requiredGateIds": [
-      "view-doctor",
-      "view-test",
-      "quality-fast",
-      "quality-full",
-      "quality-continuous"
+      "execution-loop"
     ],
+    "profileGateIds": {
+      "view": [
+        "view-doctor",
+        "view-test",
+        "quality-fast",
+        "quality-full",
+        "quality-continuous"
+      ]
+    },
     "verifiedStatusRequiresAllGates": true,
     "verifiedStatusRequiresHumanReview": true
   }

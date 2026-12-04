@@ -29,8 +29,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-          cache: npm
-          cache-dependency-path: tests/adoption/package-lock.json
 
       - name: Install ripgrep
         run: sudo apt-get update && sudo apt-get install -y ripgrep
@@ -58,12 +56,6 @@ jobs:
 
       - name: Reference View runtime tests
         run: node --test runtime/document-harness-view/test/*.test.mjs
-
-      - name: Install release-acceptance dependencies
-        working-directory: tests/adoption
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
 
       - name: Release acceptance
         run: ./tests/adoption/run-all.sh

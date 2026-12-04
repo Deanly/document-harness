@@ -325,12 +325,14 @@ assert.deepEqual(release.profileDependencies, {
   governance: ["core"],
   view: ["core", "governance"],
 });
-assert.deepEqual(release.verification.requiredProfiles, ["core", "governance", "view"]);
+assert.deepEqual(release.verification.requiredProfiles, ["core", "governance"]);
 assert.equal(release.verification.verifiedStatusRequiresAllGates, true);
 assert.equal(release.verification.verifiedStatusRequiresHumanReview, true);
-assert.deepEqual(release.verification.requiredGateIds, [
-  "view-doctor", "view-test", "quality-fast", "quality-full", "quality-continuous",
-]);
+assert.deepEqual(release.verification.requiredGateIds, ["execution-loop"]);
+// The Board (view profile) is optional; its gates apply only when it is installed.
+assert.deepEqual(release.verification.profileGateIds, {
+  view: ["view-doctor", "view-test", "quality-fast", "quality-full", "quality-continuous"],
+});
 const targets = new Set(release.files.map(({ targetPath }) => targetPath));
 for (const requiredPath of release.verification.requiredInstalledPaths) {
   assert.ok(targets.has(requiredPath), `required installed path is release-managed: ${requiredPath}`);

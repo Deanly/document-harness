@@ -189,7 +189,12 @@ if (viewTests.length > 0) {
   gates.push({ id: "reference-view-runtime", required: true, result: "failed", exitCode: 1, durationMs: 0, error: "No reference View tests discovered." });
 }
 
-gates.push(commandGate("reference-view-browser", process.execPath, ["tests/adoption/view-browser-gate.mjs"]));
+// The Board browser gate is optional since 2.0: it needs Playwright and a
+// Chromium download, and the Board itself is an optional profile. Opt in with
+// DOCUMENT_HARNESS_BROWSER_GATE=1 when changing the reference View UI.
+if (process.env.DOCUMENT_HARNESS_BROWSER_GATE === "1") {
+  gates.push(commandGate("reference-view-browser", process.execPath, ["tests/adoption/view-browser-gate.mjs"]));
+}
 gates.push(commandGate("codex-readiness", "./docs/bin/validate-codex-readiness.sh"));
 gates.push(commandGate("harness-foundation", "./docs/bin/validate-harness-foundation.sh"));
 gates.push(commandGate("harness-adoption", "./docs/bin/validate-harness-adoption.sh"));

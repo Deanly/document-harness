@@ -127,7 +127,9 @@ test("all lifecycle schemas, release manifest, and adoption templates are valid 
     governance: ["core"],
     view: ["core", "governance"],
   });
-  assert.deepEqual(manifest.verification.requiredProfiles, ["core", "governance", "view"]);
+  assert.deepEqual(manifest.verification.requiredProfiles, ["core", "governance"]);
+  assert.deepEqual(manifest.verification.requiredGateIds, ["execution-loop"]);
+  assert.deepEqual(Object.keys(manifest.verification.profileGateIds), ["view"]);
   assert.equal(new Set(manifest.files.map(({ targetPath }) => targetPath.toLowerCase())).size, manifest.files.length);
   const releaseTargets = new Set(manifest.files.map(({ targetPath }) => targetPath));
   for (const requiredPath of manifest.verification.requiredInstalledPaths) {
@@ -1521,6 +1523,7 @@ test("verification is fail-closed until matching evidence and human review exist
   const catalogBytes = `${JSON.stringify(catalog, null, 2)}\n`;
   writeFileSync(catalogFile, catalogBytes);
   const gateCommands = new Map([
+    ["execution-loop", "./docs/bin/validate-execution-loop.sh --all"],
     ["view-doctor", "./runtime/document-harness-view/bin/human-view doctor"],
     ["view-test", "./runtime/document-harness-view/bin/human-view test"],
     ["quality-fast", "./runtime/document-harness-view/bin/human-view doctor"],

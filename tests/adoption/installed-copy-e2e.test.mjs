@@ -72,7 +72,7 @@ test("installed full-profile copy operates, preserves project instructions, roll
   ]) assert.equal(existsSync(path.join(target, installedPath)), true, installedPath);
 
   const installedManifest = JSON.parse(readFileSync(path.join(target, "docs", "releases", "document-harness-v1.json"), "utf8"));
-  assert.deepEqual(installedManifest.verification.requiredProfiles, ["core", "governance", "view"]);
+  assert.deepEqual(installedManifest.verification.requiredProfiles, ["core", "governance"]);
   for (const installedPath of installedManifest.verification.requiredInstalledPaths) {
     assert.equal(existsSync(path.join(target, installedPath)), true, `required installed path: ${installedPath}`);
   }

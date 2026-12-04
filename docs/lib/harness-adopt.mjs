@@ -289,6 +289,16 @@ export function validateReleaseManifest(manifest) {
     requiredGateIds.length === 0 ||
     requiredGateIds.some((gateId) => typeof gateId !== "string" || gateId.length === 0) ||
     new Set(requiredGateIds).size !== requiredGateIds.length ||
+    (manifest.verification?.profileGateIds !== undefined && (
+      !manifest.verification.profileGateIds || typeof manifest.verification.profileGateIds !== "object" ||
+      Array.isArray(manifest.verification.profileGateIds) ||
+      Object.entries(manifest.verification.profileGateIds).some(([profile, gateIds]) => (
+        !(manifest.profiles ?? []).includes(profile) ||
+        !Array.isArray(gateIds) || gateIds.length === 0 ||
+        gateIds.some((gateId) => typeof gateId !== "string" || gateId.length === 0 || requiredGateIds.includes(gateId)) ||
+        new Set(gateIds).size !== gateIds.length
+      ))
+    )) ||
     manifest.verification?.verifiedStatusRequiresAllGates !== true ||
     manifest.verification?.verifiedStatusRequiresHumanReview !== true
   ) {
@@ -568,6 +578,7 @@ function materializeReleaseEntry(root, releaseEntry, generationContext = null) {
       .toString("utf8")
       .replace(`repository_id: "${repositoryPlaceholder}"`, `repository_id: ${JSON.stringify(repositoryName)}`)
       .replace(/profiles:\n(?:  - [^\n]+\n)+/, `profiles:\n${profileLines}\n`)
+      .replace(/^view:\n  enabled: false$/m, `view:\n  enabled: ${releaseEntry.requestedProfiles.includes("view")}`)
       .replace("installation_lock: docs/_indexes/harness-installation.yaml", `installation_lock: ${INSTALLATION_LOCK_PATH}`);
     if (rendered.includes(repositoryPlaceholder)) {
       throw new HarnessAdoptError("repository adoption profile template was not fully rendered", {
@@ -2015,9 +2026,21 @@ function auditProjectOwnedGovernanceAuthoringContracts(root, lock) {
   return findings;
 }
 
+const CORE_GATE_COMMANDS = new Map([
+  ["execution-loop", "./docs/bin/validate-execution-loop.sh --all"],
+]);
+
 function expectedGateCommands(root, lock) {
   const commands = new Map();
-  if (!lock.profiles.includes("view")) return null;
+  const verification = loadReleaseManifest().verification;
+  for (const gateId of verification.requiredGateIds) {
+    if (!CORE_GATE_COMMANDS.has(gateId)) return null;
+    commands.set(gateId, CORE_GATE_COMMANDS.get(gateId));
+  }
+  // The Board (view profile) is optional. Its gates are required only when
+  // the profile is installed.
+  if (!lock.profiles.includes("view")) return commands;
+  const viewGateIds = verification.profileGateIds?.view ?? [];
   const configFile = safeAbsolute(root, VIEW_CONFIG_PATH);
   if (!existsSync(configFile) || !lstatSync(configFile).isFile() || lstatSync(configFile).isSymbolicLink()) return null;
   try {
@@ -2035,10 +2058,9 @@ function expectedGateCommands(root, lock) {
       if (typeof command !== "string" || command.length === 0) return null;
       commands.set(`quality-${key}`, command);
     }
-    const requiredGateIds = loadReleaseManifest().verification.requiredGateIds;
     return (
-      commands.size === requiredGateIds.length &&
-      requiredGateIds.every((gateId) => commands.has(gateId))
+      commands.size === verification.requiredGateIds.length + viewGateIds.length &&
+      viewGateIds.every((gateId) => commands.has(gateId))
     ) ? commands : null;
   } catch {
     return null;
