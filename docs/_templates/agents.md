@@ -10,6 +10,7 @@
 - `docs/design/` is reserved for DDD domain-model truth; technical mechanisms live in `docs/architecture/`, authority systems in `docs/governance/`, reusable operating rules in `docs/guide/`.
 - `docs/_indexes/context-packets.yaml`: role-specific minimal reading packets (`minimal_profiles`). Load the packet for your role instead of broad-loading documents.
 - `docs/guide/external-orchestrator-integration.md`: contract for running under an external orchestrator; settings come only from `document-harness.yaml`.
+- `docs/guide/harness-maintenance.md`: `./docs/bin/doc-garden` for stale documents, skill trigger evals, and the per-model pruning checklist.
 - `docs/_templates/`, `docs/bin/`, `docs/lib/`, `docs/examples/`: templates, deterministic scripts/validators, libraries, filled examples.
 
 ## Codex Workflow
@@ -18,7 +19,7 @@
 - Start by reading this file, then only the packet and documents your task needs: `docs/ADOPT.md` for adoption, `docs/EXECUTE.md` plus the current task/checkpoint and their exact refs for loop-enabled work.
 - Use the repository-local `operate-document-harness` skill for harness workflows. It routes to durable repository contracts and creates no authority; never install or update a user-global document-harness skill as part of this repository.
 - Treat mature-repository adoption as a no-write migration plan first. Preserve project-owned files and dirty tracked/untracked changes.
-- For ambiguous or broad work, identify goal, context, constraints, and done criteria before editing. Keep changes scoped; prefer `rg` and `docs/bin/` scripts.
+- For ambiguous or broad work, identify goal, context, constraints, and done criteria before editing. Keep changes scoped; prefer `docs/bin/` scripts.
 - If a file changed during the current task or retrieval freshness is uncertain, read the source file directly; never treat an index hit as authoritative.
 - Policy, guideline, and initiative are mandatory upper governance for governed work (`standard` work checks the exact refs its task pins). Before planning, issuing, or executing delivery, direct-read the lineage, active approved initiative, exact effective policy/guideline refs, approval receipts, and freshness; stop with attention on missing, stale, unapproved-required, or conflicting governance. Project/task text may refine but never weaken them.
 - The authoritative DDD model is the shared business contract. Verify exact model bytes through `docs/lib/domain-design-authority.mjs` and route semantic changes and implementation alignment through `ai-domain-expert`, the highest supervisory role below the human decision owner (authority order: `docs/guide/ddd-domain-design.md`). It may block success, closeout, or release on unresolved meaning and promote routine changes only inside an exact delegation fence; it never decides material meaning or accepts risk.

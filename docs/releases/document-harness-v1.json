@@ -444,6 +444,27 @@
       "profiles": ["core"]
     },
     {
+      "sourcePath": "docs/bin/doc-garden",
+      "targetPath": "docs/bin/doc-garden",
+      "profiles": ["core"],
+      "mode": "0755"
+    },
+    {
+      "sourcePath": "docs/lib/doc-garden.mjs",
+      "targetPath": "docs/lib/doc-garden.mjs",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": "docs/guide/harness-maintenance.md",
+      "targetPath": "docs/guide/harness-maintenance.md",
+      "profiles": ["core"]
+    },
+    {
+      "sourcePath": ".agents/skills/skill-evals.json",
+      "targetPath": ".agents/skills/skill-evals.json",
+      "profiles": ["core"]
+    },
+    {
       "sourcePath": "docs/bin/harness-adopt",
       "targetPath": "docs/bin/harness-adopt",
       "profiles": ["core"],

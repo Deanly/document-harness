@@ -1,0 +1,30 @@
+name: doc-garden
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  garden:
+    name: report stale documents
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Report
+        run: |
+          {
+            echo "## doc-garden"
+            echo '```'
+            ./docs/bin/doc-garden
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

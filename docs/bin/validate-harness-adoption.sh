@@ -37,7 +37,7 @@ require_executable() {
 require_contains() {
   local file="$1"
   local value="$2"
-  rg -F -q -- "$value" "$file" || error "missing '$value' in ${file#${REPO_ROOT}/}"
+  grep -F -q -- "$value" "$file" || error "missing '$value' in ${file#${REPO_ROOT}/}"
 }
 
 ADOPT="${DOCS_DIR}/ADOPT.md"

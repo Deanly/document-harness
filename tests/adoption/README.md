@@ -1,6 +1,6 @@
 # Adoption release acceptance
 
-The release gate is deterministic and does not install packages or browsers while it runs. Since 2.0 the core gate needs only Node and `rg`; nothing has to be installed first.
+The release gate is deterministic and does not install packages or browsers while it runs. Since 2.0 the core gate needs only Node, Git, and a POSIX shell; nothing has to be installed first.
 
 Run the complete release acceptance from the repository root:
 
